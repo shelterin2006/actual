@@ -1,14 +1,17 @@
 // @ts-strict-ignore
 import type { ComponentType } from 'react';
 import React, { useEffect, useEffectEvent, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { styles } from '@actual-app/components/styles';
-import { View } from '@actual-app/components/view';
+import { spacing } from '@actual-app/components/tokens';
+import { View, viewStyles } from '@actual-app/components/view';
 import * as monthUtils from '@actual-app/core/shared/months';
 import type {
   CategoryEntity,
   CategoryGroupEntity,
 } from '@actual-app/core/types/models';
+import { css, cx } from '@emotion/css';
 import { useQuery } from '@tanstack/react-query';
 
 import {
@@ -39,6 +42,7 @@ import { TrackingBudgetProvider } from './tracking/TrackingBudgetContext';
 import { prewarmAllMonths, prewarmMonth } from './util';
 
 export function Budget() {
+  const { t } = useTranslation();
   const currentMonth = monthUtils.currentMonth();
   const spreadsheet = useSpreadsheet();
   const navigate = useNavigate();
@@ -83,8 +87,6 @@ export function Budget() {
   const onMonthSelect = async (month, numDisplayed) => {
     setStartMonthPref(month);
 
-    const warmingMonth = month;
-
     // We could be smarter about this, but this is a good start. We
     // optimize for the case where users press the left/right button
     // to move between months. This loads the month data all at once
@@ -105,10 +107,6 @@ export function Budget() {
         spreadsheet,
         monthUtils.addMonths(month, numDisplayed),
       );
-    }
-
-    if (warmingMonth === month) {
-      setStartMonthPref(month);
     }
   };
 
@@ -244,25 +242,31 @@ export function Budget() {
         that autosizer gives us is slightly wrong, causing scrollbars to
         appear. We might not need it anymore?
       */}
-      <View
-        style={{
-          ...styles.page,
-          paddingLeft: 8,
-          paddingRight: 8,
-          overflow: 'hidden',
-        }}
+      <main
+        aria-label={t('Budget')}
+        className={cx(
+          viewStyles,
+          css({
+            ...styles.page,
+            paddingInline: spacing.md,
+            paddingBottom: spacing.md,
+            overflow: 'hidden',
+          }),
+        )}
       >
         <View style={{ flex: 1 }}>{table}</View>
-      </View>
+      </main>
     </SheetNameProvider>
   );
 }
 
 export type BudgetSummaryProps = {
   month: string;
+  isBoard?: boolean;
 };
 
 export type CategoryMonthProps = {
+  isBoard?: boolean;
   month: string;
   category: CategoryEntity;
   editing: boolean;
@@ -283,7 +287,7 @@ export type BudgetComponents = {
   ExpenseGroupComponent: ComponentType<CategoryGroupMonthProps>;
   IncomeCategoryComponent: ComponentType<CategoryMonthProps>;
   IncomeGroupComponent: ComponentType<CategoryGroupMonthProps>;
-  BudgetTotalsComponent: ComponentType;
+  BudgetTotalsComponent: ComponentType<{ isBoard?: boolean }>;
   IncomeHeaderComponent: ComponentType;
 };
 

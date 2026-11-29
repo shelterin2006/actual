@@ -60,15 +60,14 @@ export function SecondaryItem({
         style={{
           ...accountNameStyle,
           color: theme.sidebarItemText,
-          paddingLeft: 14 + indent,
+          paddingLeft: 10 + indent,
           fontWeight: bold ? fontWeight : null,
           ':hover': { backgroundColor: theme.sidebarItemBackgroundHover },
         }}
         to={to}
         onClick={onClick}
         activeStyle={{
-          borderLeft: '4px solid ' + theme.sidebarItemTextSelected,
-          paddingLeft: 14 - 4 + indent,
+          backgroundColor: theme.sidebarItemBackgroundSelected,
           color: theme.sidebarItemTextSelected,
           fontWeight: bold ? fontWeight : null,
         }}

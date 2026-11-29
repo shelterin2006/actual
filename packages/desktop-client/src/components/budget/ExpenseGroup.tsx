@@ -18,12 +18,19 @@ import type {
 import { Row, ROW_HEIGHT } from '#components/table';
 import { useDragRef } from '#hooks/useDragRef';
 
+import { BudgetBoardMonth } from './BudgetBoardMonth';
+import {
+  budgetBoardGroupBody,
+  budgetBoardGroupHeader,
+} from './budgetCategoryBoardStyles';
+import { BudgetGroupDropTarget } from './BudgetGroupDropTarget';
 import { RenderMonths } from './RenderMonths';
 import { SidebarGroup } from './SidebarGroup';
 
 import { useBudgetComponents } from '.';
 
 type ExpenseGroupProps = {
+  isBoard?: boolean;
   group: ComponentProps<typeof SidebarGroup>['group'];
   collapsed: boolean;
   editingCell: { id: string; cell: string } | null;
@@ -45,6 +52,7 @@ type ExpenseGroupProps = {
 };
 
 export function ExpenseGroup({
+  isBoard = false,
   group,
   collapsed,
   editingCell,
@@ -70,12 +78,6 @@ export function ExpenseGroup({
   });
   const handleDragRef = useDragRef(dragRef);
 
-  const { dropRef, dropPos } = useDroppable({
-    types: 'group',
-    id: group.id,
-    onDrop: onReorderGroup,
-  });
-
   const { dropRef: catDropRef, dropPos: catDropPos } = useDroppable({
     types: 'category',
     id: group.id,
@@ -88,32 +90,32 @@ export function ExpenseGroup({
   });
 
   const { ExpenseGroupComponent: MonthComponent } = useBudgetComponents();
+  const Months = isBoard ? BudgetBoardMonth : RenderMonths;
 
   return (
     <Row
       collapsed
       style={{
         fontWeight: 600,
-        opacity: group.hidden ? 0.33 : undefined,
-        backgroundColor: theme.budgetHeaderCurrentMonth, //use budget colors
+        opacity: !isBoard && group.hidden ? 0.33 : undefined,
+        backgroundColor: isBoard ? undefined : theme.budgetHeaderCurrentMonth,
+        ...(isBoard && budgetBoardGroupHeader),
       }}
     >
-      {dragState && !dragState.preview && dragState.type === 'group' && (
-        <View
-          innerRef={dropRef}
-          style={{
-            position: 'absolute',
-            left: 0,
-            right: 0,
-            height: collapsed
-              ? ROW_HEIGHT - 1
-              : (1 + group.categories.length) * (ROW_HEIGHT - 1) + 1,
-            zIndex: 10000,
-          }}
-        >
-          <DropHighlight pos={dropPos} offset={{ top: 1 }} />
-        </View>
-      )}
+      {!isBoard &&
+        dragState &&
+        !dragState.preview &&
+        dragState.type === 'group' && (
+          <BudgetGroupDropTarget
+            groupId={group.id}
+            height={
+              collapsed
+                ? ROW_HEIGHT - 1
+                : (1 + group.categories.length) * (ROW_HEIGHT - 1) + 1
+            }
+            onReorderGroup={onReorderGroup}
+          />
+        )}
 
       <DropHighlight pos={catDropPos} offset={{ top: 1 }} />
 
@@ -122,10 +124,12 @@ export function ExpenseGroup({
         style={{
           flex: 1,
           flexDirection: 'row',
+          ...(isBoard && budgetBoardGroupBody),
           opacity: dragging && !dragState.preview ? 0.3 : 1,
         }}
       >
         <SidebarGroup
+          isBoard={isBoard}
           innerRef={handleDragRef}
           group={group}
           editing={
@@ -143,9 +147,11 @@ export function ExpenseGroup({
           onSortCategories={onSortCategories}
           onShowNewCategory={onShowNewCategory}
         />
-        <RenderMonths>
+        <Months
+          {...(isBoard && { isGroup: true, isIncome: !!group.is_income })}
+        >
           {({ month }) => <MonthComponent month={month} group={group} />}
-        </RenderMonths>
+        </Months>
       </View>
     </Row>
   );

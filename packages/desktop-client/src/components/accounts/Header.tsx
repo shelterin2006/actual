@@ -24,6 +24,7 @@ import { Popover } from '@actual-app/components/popover';
 import { SpaceBetween } from '@actual-app/components/space-between';
 import { styles } from '@actual-app/components/styles';
 import { theme } from '@actual-app/components/theme';
+import { spacing } from '@actual-app/components/tokens';
 import { Tooltip } from '@actual-app/components/tooltip';
 import { View } from '@actual-app/components/view';
 import { tsToRelativeTime } from '@actual-app/core/shared/util';
@@ -42,6 +43,7 @@ import { FilterButton } from '#components/filters/FiltersMenu';
 import { FiltersStack } from '#components/filters/FiltersStack';
 import type { SavedFilter } from '#components/filters/SavedFilterMenuButton';
 import { NotesButton } from '#components/NotesButton';
+import { pageTitleStyle } from '#components/Page';
 import { SelectedTransactionsButton } from '#components/transactions/SelectedTransactionsButton';
 import { useDateFormat } from '#hooks/useDateFormat';
 import { useFeatureFlag } from '#hooks/useFeatureFlag';
@@ -274,44 +276,50 @@ export function AccountHeader({
 
   return (
     <>
-      <View style={{ ...styles.pageContent, paddingBottom: 10, flexShrink: 0 }}>
+      <View
+        style={{
+          ...styles.pageContent,
+          paddingBottom: spacing.md,
+          flexShrink: 0,
+        }}
+      >
         <View
           style={{
-            flexDirection: 'column',
             marginTop: 2,
-            justifyContent: 'space-between',
-            gap: 10,
+            gap: spacing.md,
           }}
         >
           <View
             style={{
-              flexGrow: 1,
-              alignItems: 'flex-start',
-              gap: 10,
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: spacing.xs,
             }}
           >
-            <View
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: 3,
-              }}
-            >
-              {!!account?.bank && (
-                <AccountSyncSidebar
-                  account={account}
-                  accountsSyncing={accountsSyncing}
-                />
-              )}
-              <AccountNameField
+            {!!account?.bank && (
+              <AccountSyncSidebar
                 account={account}
-                accountName={accountName}
-                isNameEditable={isNameEditable}
-                saveNameError={saveNameError}
-                onSaveName={onSaveName}
+                accountsSyncing={accountsSyncing}
               />
-            </View>
+            )}
+            <AccountNameField
+              account={account}
+              accountName={accountName}
+              isNameEditable={isNameEditable}
+              saveNameError={saveNameError}
+              onSaveName={onSaveName}
+            />
+          </View>
 
+          <View
+            style={{
+              backgroundColor: theme.tableBackground,
+              border: `1px solid ${theme.tableBorder}`,
+              borderRadius: 12,
+              padding: `${spacing.md}px ${spacing.lg}px`,
+              gap: spacing.md,
+            }}
+          >
             <Balances
               balanceQuery={balanceQuery}
               showExtraBalances={showExtraBalances}
@@ -320,17 +328,16 @@ export function AccountHeader({
               isFiltered={isFiltered}
               filteredAmount={filteredAmount}
             />
+            <BalanceHistoryGraph
+              ref={graphRef}
+              accountId={accountId}
+              style={{
+                height: 'calc(5vh + 5vw)',
+                margin: 0,
+                display: showNetWorthChart ? 'flex' : 'none',
+              }}
+            />
           </View>
-
-          <BalanceHistoryGraph
-            ref={graphRef}
-            accountId={accountId}
-            style={{
-              height: 'calc(5vh + 5vw)',
-              margin: 0,
-              display: showNetWorthChart ? 'flex' : 'none',
-            }}
-          />
         </View>
         <SpaceBetween gap={10} style={{ marginTop: 12 }}>
           {canSync && (
@@ -364,7 +371,7 @@ export function AccountHeader({
           )}
 
           {!showEmptyMessage && (
-            <Button variant="bare" onPress={onAddTransaction}>
+            <Button variant="primary" onPress={onAddTransaction}>
               <SvgAdd width={10} height={10} style={{ marginRight: 3 }} />
               <Trans>Add New</Trans>
             </Button>
@@ -380,6 +387,8 @@ export function AccountHeader({
             value={search}
             onChange={onSearch}
             ref={searchInput}
+            height={34}
+            style={{ borderColor: theme.formInputBorder, maxWidth: '100%' }}
           />
           {workingHard ? (
             <View>
@@ -641,7 +650,7 @@ function AccountNameField({
   };
 
   return (
-    <View style={{ flexShrink: 0, alignItems: 'center' }}>
+    <View style={{ minWidth: 0, alignItems: 'flex-start' }}>
       {editingName ? (
         <>
           <InitialFocus>
@@ -651,14 +660,14 @@ function AccountNameField({
               onUpdate={handleSave}
               onEscape={() => setEditingName(false)}
               style={{
-                fontSize: 25,
-                fontWeight: 500,
+                ...pageTitleStyle,
                 marginTop: -3,
                 marginBottom: -4,
                 marginLeft: -6,
                 paddingTop: 2,
                 paddingBottom: 2,
                 width: Math.max(20, accountName.length) + 'ch',
+                maxWidth: '100%',
               }}
             />
           </InitialFocus>
@@ -671,32 +680,31 @@ function AccountNameField({
           style={{
             flexDirection: 'row',
             alignItems: 'center',
-            whiteSpace: 'nowrap',
+            minWidth: 0,
             gap: 3,
             '& .hover-visible': {
               opacity: 0,
               transition: 'opacity .25s',
             },
-            '&:hover .hover-visible': {
+            '&:hover .hover-visible, &:focus-within .hover-visible': {
               opacity: 1,
             },
           }}
         >
-          <View
+          <h1
             style={{
-              fontSize: 25,
-              fontWeight: 500,
-              marginRight: 5,
-              marginBottom: -1,
+              ...pageTitleStyle,
+              margin: 0,
+              overflowWrap: 'anywhere',
             }}
             data-testid="account-name"
           >
             {account && account.closed
               ? t('Closed: {{ accountName }}', { accountName })
               : accountName}
-          </View>
+          </h1>
 
-          <View style={{ flexDirection: 'row', width: 50 }}>
+          <View style={{ flexDirection: 'row', flexShrink: 0 }}>
             {isNameEditable && account && (
               <NotesButton
                 id={`account-${account.id}`}

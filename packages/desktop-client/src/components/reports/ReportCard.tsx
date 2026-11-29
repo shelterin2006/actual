@@ -6,6 +6,7 @@ import { Button } from '@actual-app/components/button';
 import { useResponsive } from '@actual-app/components/hooks/useResponsive';
 import { SvgDotsHorizontalTriple } from '@actual-app/components/icons/v1';
 import { theme } from '@actual-app/components/theme';
+import { radius, spacing } from '@actual-app/components/tokens';
 import { View } from '@actual-app/components/view';
 
 import { useContextMenu } from '#hooks/useContextMenu';
@@ -18,7 +19,7 @@ import {
   useRemoveDashboardWidgetMutation,
 } from '#reports/mutations';
 
-import { NON_DRAGGABLE_AREA_CLASS_NAME } from './constants';
+import { NON_DRAGGABLE_AREA_CLASS_NAME, reportSurfaceStyle } from './constants';
 
 type ReportCardProps = {
   widgetId: string;
@@ -72,14 +73,14 @@ export function ReportCard({
     <View
       ref={setCardElement}
       style={{
-        backgroundColor: theme.tableBackground,
-        borderBottomLeftRadius: 2,
-        borderBottomRightRadius: 2,
+        ...reportSurfaceStyle,
+        borderStyle: isEditing ? 'dashed' : 'solid',
         width: '100%',
         height: '100%',
-        // oxlint-disable-next-line actual/no-color-literals
-        boxShadow: '0 2px 6px rgba(0, 0, 0, .15)',
-        transition: 'box-shadow .25s',
+        '& .recharts-surface': {
+          borderEndStartRadius: radius.sheet - 1,
+          borderEndEndRadius: radius.sheet - 1,
+        },
         ...(isEditing
           ? {
               '& .recharts-surface:hover': {
@@ -87,17 +88,15 @@ export function ReportCard({
                 ':active': { cursor: 'grabbing' },
               },
               ':active': { cursor: 'grabbing' },
-              filter: 'grayscale(1)',
             }
           : {
               '& .recharts-surface:hover': {
                 cursor: 'pointer',
               },
             }),
-        ':hover': {
-          // oxlint-disable-next-line actual/no-color-literals
-          ...(to ? { boxShadow: '0 4px 6px rgba(0, 0, 0, .15)' } : null),
-          ...(isEditing ? { cursor: 'move', filter: 'grayscale(0)' } : null),
+        ':hover, :focus-within': {
+          ...(to || isEditing ? { borderColor: theme.tableBorderHover } : null),
+          ...(isEditing ? { cursor: 'move' } : null),
         },
         ...(to ? null : containerProps),
         ...style,
@@ -123,6 +122,7 @@ export function ReportCard({
             padding: 0,
             textAlign: 'left',
             overflow: 'visible',
+            borderRadius: radius.sheet,
           }}
         >
           {content}
@@ -204,22 +204,15 @@ function Layout({
       style={{
         display: 'block',
         height: '100%',
-        '& .hover-visible': {
-          opacity: 0,
-          transition: 'opacity .25s',
-        },
-        '&:hover .hover-visible': {
-          opacity: 1,
-        },
       }}
     >
       {isEditing && (
         <View
-          className={['hover-visible', NON_DRAGGABLE_AREA_CLASS_NAME].join(' ')}
+          className={NON_DRAGGABLE_AREA_CLASS_NAME}
           style={{
             position: 'absolute',
-            top: 7,
-            right: 3,
+            top: spacing.xs,
+            insetInlineEnd: spacing.xs,
             zIndex: 1,
           }}
         >

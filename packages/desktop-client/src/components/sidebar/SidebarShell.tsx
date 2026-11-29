@@ -1,9 +1,8 @@
 import { useState } from 'react';
-import type { CSSProperties, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 
 import { useResponsive } from '@actual-app/components/hooks/useResponsive';
-import { styles } from '@actual-app/components/styles';
 import { theme } from '@actual-app/components/theme';
 import { View } from '@actual-app/components/view';
 import * as Platform from '@actual-app/core/shared/platform';
@@ -84,6 +83,7 @@ export function SidebarShell({
               color: theme.sidebarItemText,
               height: '100%',
               backgroundColor: theme.sidebarBackground,
+              borderInlineEnd: `1px solid ${theme.sidebarBorder}`,
               // Keep clear of the status bar and screen edges in the mobile
               // apps (zero elsewhere).
               paddingTop: 'env(safe-area-inset-top)',
@@ -91,14 +91,14 @@ export function SidebarShell({
               '& .float': {
                 opacity: isFloating ? 1 : 0,
                 transition: 'opacity .25s, width .25s',
-                width: hasWindowButtons || isFloating ? null : 0,
-              } as CSSProperties,
+                width: hasWindowButtons || isFloating ? undefined : 0,
+              },
               '&:hover .float': {
                 opacity: 1,
-                width: hasWindowButtons ? null : 'auto',
-              } as CSSProperties,
+                width: hasWindowButtons ? undefined : 'auto',
+              },
               flex: 1,
-              ...styles.darkScrollbar,
+              scrollbarColor: `${theme.sidebarTextMuted} transparent`,
             }),
           )}
         >

@@ -4,10 +4,12 @@ import { Trans, useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router';
 
 import { Button, ButtonWithLoading } from '@actual-app/components/button';
+import { SvgCloudCheck } from '@actual-app/components/icons/v1';
 import { BigInput } from '@actual-app/components/input';
 import { Label } from '@actual-app/components/label';
 import { Text } from '@actual-app/components/text';
 import { theme } from '@actual-app/components/theme';
+import { radius } from '@actual-app/components/tokens';
 import { View } from '@actual-app/components/view';
 import { isElectron } from '@actual-app/core/shared/environment';
 import * as Platform from '@actual-app/core/shared/platform';
@@ -393,7 +395,18 @@ export function ConfigServer() {
   });
 
   return (
-    <View style={{ maxWidth: 500, marginTop: -30 }}>
+    <View
+      style={{
+        width: '100%',
+        maxWidth: 560,
+        maxHeight: 'calc(100% - 56px)',
+        overflowY: 'auto',
+        padding: 'clamp(20px, 5vw, 36px)',
+        backgroundColor: theme.background,
+        border: `1px solid ${theme.border}`,
+        borderRadius: radius.sheet,
+      }}
+    >
       {(userData || currentUrl) && (
         <MobileBackButton
           onPress={() =>
@@ -416,6 +429,20 @@ export function ConfigServer() {
       )}
       {serverConfigView === 'external' && (
         <>
+          <View
+            style={{
+              width: 42,
+              height: 42,
+              alignItems: 'center',
+              justifyContent: 'center',
+              marginBottom: 14,
+              borderRadius: radius.card,
+              color: theme.accentSubtleText,
+              backgroundColor: theme.accentSubtle,
+            }}
+          >
+            <SvgCloudCheck width={22} height={22} aria-hidden />
+          </View>
           <Title text={t('Connect to a server')} />
           <Text
             style={{
@@ -521,7 +548,7 @@ export function ConfigServer() {
               placeholder={t('https://example.com')}
               value={url || ''}
               onChangeValue={setUrl}
-              style={{ flex: 1, marginRight: 10 }}
+              style={{ flex: 1, minWidth: 0, marginRight: 10 }}
               onEnter={onSubmit}
             />
             <ButtonWithLoading

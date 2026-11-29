@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import type { ComponentProps, RefObject } from 'react';
 import BasePullToRefresh from 'react-simple-pull-to-refresh';
 
@@ -11,12 +11,28 @@ type PullToRefreshProps = ComponentProps<typeof BasePullToRefresh> & {
   style?: CSSProperties;
 };
 
-export function PullToRefresh(props: PullToRefreshProps) {
+export function PullToRefresh({
+  isPullable = true,
+  ...props
+}: PullToRefreshProps) {
   const wrapperRef = useRef<HTMLDivElement>(null);
+  const [isScrolled, setIsScrolled] = useState(false);
   usePullThresholdHaptic(wrapperRef);
 
   return (
-    <div ref={wrapperRef} style={{ overflow: 'auto', flex: 1 }}>
+    <div
+      ref={wrapperRef}
+      style={{ overflow: 'auto', flex: 1 }}
+      onScrollCapture={({ target, currentTarget }) => {
+        if (
+          target instanceof HTMLElement &&
+          target.parentElement?.parentElement === currentTarget &&
+          target.classList.contains('ptr__children')
+        ) {
+          setIsScrolled(target.scrollTop > 0);
+        }
+      }}
+    >
       <BasePullToRefresh
         pullDownThreshold={80}
         resistance={2}
@@ -30,6 +46,9 @@ export function PullToRefresh(props: PullToRefreshProps) {
           ...(props.style || {}),
         })}
         {...props}
+        // The library checks scroll position for touch, but a mouse drag can
+        // still start a refresh while scrolled and reset the list position.
+        isPullable={isPullable && !isScrolled}
         // Force async because the library errors out when a sync onRefresh method is provided.
         onRefresh={async () => {
           await props.onRefresh?.();

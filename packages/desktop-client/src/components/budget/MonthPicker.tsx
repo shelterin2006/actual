@@ -114,6 +114,7 @@ export const MonthPicker = ({
         <Link
           variant="button"
           buttonVariant="bare"
+          aria-label={t('Previous month')}
           onPress={() => onSelect(monthUtils.prevMonth(startMonth))}
           style={{
             padding: '3px 3px',
@@ -243,6 +244,7 @@ export const MonthPicker = ({
         <Link
           variant="button"
           buttonVariant="bare"
+          aria-label={t('Next month')}
           onPress={() => onSelect(monthUtils.nextMonth(startMonth))}
           style={{
             padding: '3px 3px',

@@ -191,12 +191,11 @@ function SettingsSections({ title, children }: SettingsSectionsProps) {
     <View
       data-testid="settings"
       style={{
-        marginTop: isNarrowWidth ? 10 : 0,
+        marginTop: isNarrowWidth ? spacing.md : 0,
         flexShrink: 0,
-        maxWidth: 640,
         width: '100%',
         gap: spacing.xl,
-        paddingBottom: MOBILE_NAV_HEIGHT,
+        paddingBottom: isNarrowWidth ? MOBILE_NAV_HEIGHT : spacing.xl,
       }}
     >
       {children}
@@ -205,7 +204,7 @@ function SettingsSections({ title, children }: SettingsSectionsProps) {
 
   if (!isNarrowWidth) {
     return (
-      <View style={{ flexShrink: 0, gap: spacing.lg }}>
+      <View style={{ flexShrink: 0, gap: spacing.xl, maxWidth: 800 }}>
         <SettingsPageTitle>{title}</SettingsPageTitle>
         {sections}
       </View>
@@ -246,7 +245,7 @@ export function SettingsIndex() {
       >
         <View
           style={{
-            gap: 10,
+            gap: spacing.md,
             flexDirection: 'row',
             alignItems: 'flex-end',
             width: '100%',
@@ -367,7 +366,7 @@ export function Settings() {
           flexDirection: 'row',
           flex: 1,
           gap: spacing.xl,
-          paddingTop: 10,
+          paddingTop: spacing.lg,
         }}
       >
         <SettingsNav />

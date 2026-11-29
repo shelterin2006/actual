@@ -29,6 +29,7 @@ import { MobileBackButton } from '#components/mobile/MobileBackButton';
 import { MobilePageHeader, Page, PageHeader } from '#components/Page';
 import { PrivacyFilter } from '#components/PrivacyFilter';
 import { ChooseGraph } from '#components/reports/ChooseGraph';
+import { reportPanelStyle } from '#components/reports/constants';
 import {
   defaultsGraphList,
   defaultsList,
@@ -1024,7 +1025,7 @@ function CustomReportInner({
           <View
             id="custom-report-content"
             style={{
-              backgroundColor: theme.tableBackground,
+              ...reportPanelStyle,
               flexDirection: 'row',
               flex: 1,
             }}

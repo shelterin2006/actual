@@ -7,20 +7,27 @@ import { View } from '@actual-app/components/view';
 import { Link } from '#components/common/Link';
 import { useServerURL } from '#components/ServerContext';
 
-export function ServerURL() {
+export function ServerURL({ inline = false }: { inline?: boolean }) {
   const url = useServerURL();
 
   return (
     <View
       style={{
-        position: 'absolute',
-        bottom: 0,
-        left: 0,
-        right: 0,
-        justifyContent: 'center',
         flexDirection: 'row',
-        marginBottom: 'calc(15px + env(safe-area-inset-bottom))',
-        zIndex: 5000,
+        flexWrap: 'wrap',
+        alignItems: 'baseline',
+        gap: '0 15px',
+        ...(inline
+          ? { fontSize: 12 }
+          : {
+              position: 'absolute',
+              bottom: 0,
+              left: 0,
+              right: 0,
+              justifyContent: 'center',
+              marginBottom: 'calc(15px + env(safe-area-inset-bottom))',
+              zIndex: 5000,
+            }),
       }}
     >
       <Text>
@@ -32,7 +39,7 @@ export function ServerURL() {
           <Trans>Using this device only</Trans>
         )}
       </Text>
-      <Link variant="internal" to="/config-server" style={{ marginLeft: 15 }}>
+      <Link variant="internal" to="/config-server">
         {url ? <Trans>Change</Trans> : <Trans>Set up sync</Trans>}
       </Link>
     </View>

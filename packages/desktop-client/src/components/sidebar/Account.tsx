@@ -38,12 +38,13 @@ import type { Binding, SheetFields } from '#spreadsheet';
 import { isTouchDevice } from '#util/isTouchDevice';
 
 export const accountNameStyle: CSSProperties = {
-  marginTop: -2,
+  marginInline: 8,
   marginBottom: 2,
-  paddingTop: 4,
-  paddingBottom: 4,
-  paddingRight: 15,
+  paddingTop: 5,
+  paddingBottom: 5,
+  paddingRight: 8,
   paddingLeft: 10,
+  borderRadius: 7,
   textDecoration: 'none',
   color: theme.sidebarItemText,
   ':hover': { backgroundColor: theme.sidebarItemBackgroundHover },
@@ -170,14 +171,13 @@ export function Account<FieldName extends SheetFields<'account'>>({
               ...accountNameStyle,
               ...style,
               position: 'relative',
-              borderLeft: '4px solid transparent',
               ...(updated && {
                 fontWeight: 700,
                 color: theme.sidebarItemTextUpdated,
               }),
             }}
             activeStyle={{
-              borderColor: theme.sidebarItemAccentSelected,
+              backgroundColor: theme.sidebarItemBackgroundSelected,
               color: theme.sidebarItemTextSelected,
               // This is kind of a hack, but we don't ever want the account
               // that the user is looking at to be "bolded" which means it
@@ -185,10 +185,6 @@ export function Account<FieldName extends SheetFields<'account'>>({
               // unbolds it, but it still "flashes" bold so this just
               // ignores it if it's active
               fontWeight: (style && style.fontWeight) || 'normal',
-              '& .dot': {
-                backgroundColor: theme.sidebarItemAccentSelected,
-                transform: 'translateX(-4.5px)',
-              },
             }}
           >
             <View
@@ -225,8 +221,7 @@ export function Account<FieldName extends SheetFields<'account'>>({
             <AlignedText
               style={
                 titleAccount && {
-                  // oxlint-disable-next-line actual/no-color-literals
-                  borderBottom: `1.5px solid rgba(255,255,255,0.4)`,
+                  borderBottom: `1px solid ${theme.sidebarBorder}`,
                   paddingBottom: '3px',
                 }
               }

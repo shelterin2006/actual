@@ -52,21 +52,23 @@ export function Item({
         height: 20,
       }}
     >
-      <Icon width={15} height={15} />
-      <Block style={{ marginLeft: 8 }}>{title}</Block>
+      <Icon width={16} height={16} style={{ flexShrink: 0 }} />
+      <Block style={{ marginLeft: 10, ...styles.ellipsisText }}>{title}</Block>
       <View style={{ flex: 1 }} />
     </View>
   );
 
   return (
-    <View style={{ flexShrink: 0, ...style }}>
+    <View style={{ flexShrink: 0, margin: '0 8px 2px', ...style }}>
       <ItemContent
         style={{
           ...styles.mediumText,
-          paddingTop: 9,
-          paddingBottom: 9,
-          paddingLeft: 19 + indent,
+          paddingTop: 8,
+          paddingBottom: 8,
+          paddingLeft: 12 + indent,
           paddingRight: 10,
+          borderRadius: 8,
+          fontWeight: 500,
           textDecoration: 'none',
           color: theme.sidebarItemText,
           ...(forceHover ? hoverStyle : {}),
@@ -74,9 +76,9 @@ export function Item({
         }}
         forceActive={forceActive}
         activeStyle={{
-          borderLeft: '4px solid ' + theme.sidebarItemTextSelected,
-          paddingLeft: 19 + indent - 4,
+          backgroundColor: theme.sidebarItemBackgroundSelected,
           color: theme.sidebarItemTextSelected,
+          fontWeight: 650,
         }}
         to={to}
         onClick={onClick}

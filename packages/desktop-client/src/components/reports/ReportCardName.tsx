@@ -3,6 +3,7 @@ import React from 'react';
 import { InitialFocus } from '@actual-app/components/initial-focus';
 import { Input } from '@actual-app/components/input';
 import { styles } from '@actual-app/components/styles';
+import { spacing } from '@actual-app/components/tokens';
 
 import { NON_DRAGGABLE_AREA_CLASS_NAME } from './constants';
 
@@ -44,10 +45,11 @@ export const ReportCardName = ({
     <h2
       style={{
         display: 'block',
-        margin: 0,
-        padding: 0,
         ...styles.mediumText,
-        marginBottom: 5,
+        fontWeight: 650,
+        lineHeight: 1.25,
+        margin: `0 0 ${spacing.xs}px`,
+        overflowWrap: 'anywhere',
       }}
     >
       {name}

@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 
 import { expect, test } from './fixtures';
 import { ConfigurationPage } from './page-models/configuration-page';
+import { MobileNavigation } from './page-models/mobile-navigation';
 import { Navigation } from './page-models/navigation';
 import type { SettingsPage } from './page-models/settings-page';
 
@@ -120,19 +121,25 @@ test.describe('Settings', () => {
       currentTheme = nextTheme;
     }
 
+    const lightSelector = page.getByRole('button', {
+      name: 'Light',
+      exact: true,
+    });
     for (const width of [1024, 800, 375]) {
       await page.setViewportSize({ width, height: 900 });
       if (width === 375) {
-        await expect(page.getByRole('navigation')).toBeVisible();
+        await expect(new MobileNavigation(page).navbar).toBeVisible();
+        await expect(
+          page.getByRole('button', { name: 'Back', exact: true }),
+        ).toBeVisible();
       }
+      await expect(lightSelector).toBeVisible();
       await indicator.scrollIntoViewIfNeeded();
       await page.screenshot({
         path: test.info().outputPath(`system-default-${width}.png`),
       });
       const indicatorBounds = await indicator.boundingBox();
-      const lightBounds = await page
-        .getByRole('button', { name: 'Light', exact: true })
-        .boundingBox();
+      const lightBounds = await lightSelector.boundingBox();
       if (!indicatorBounds || !lightBounds) {
         throw new Error('Missing theme controls');
       }

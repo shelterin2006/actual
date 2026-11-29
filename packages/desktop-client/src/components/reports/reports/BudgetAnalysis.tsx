@@ -28,6 +28,7 @@ import { MobileBackButton } from '#components/mobile/MobileBackButton';
 import { MobilePageHeader, Page, PageHeader } from '#components/Page';
 import { PrivacyFilter } from '#components/PrivacyFilter';
 import { Change } from '#components/reports/Change';
+import { reportPanelStyle } from '#components/reports/constants';
 import { BudgetAnalysisGraph } from '#components/reports/graphs/BudgetAnalysisGraph';
 import { Header } from '#components/reports/Header';
 import { LoadingIndicator } from '#components/reports/LoadingIndicator';
@@ -480,7 +481,7 @@ function BudgetAnalysisInternal({ widget }: BudgetAnalysisInternalProps) {
         >
           <View
             style={{
-              backgroundColor: theme.tableBackground,
+              ...reportPanelStyle,
               padding: 20,
               paddingTop: 0,
               flex: '1 0 auto',

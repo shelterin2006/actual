@@ -4,13 +4,12 @@ description: Local-first personal finance, built around envelope budgeting
 # All color values are the light-theme palette mapping; dark and midnight
 # remap the same semantic roles via `theme.*` tokens (see The Semantic Token Rule).
 colors:
-  actual-purple: '#8719e0'
-  actual-purple-hover: '#7300c3'
-  navy-ink: '#102a43'
-  navy-slate: '#627d98'
-  navy-mist: '#e8ecf0'
-  navy-frost: '#f7fafc'
-  page-text: '#272630'
+  actual-purple: '#6655a7'
+  actual-purple-hover: '#564494'
+  plum-slate: '#585166'
+  lavender-border: '#e5e1eb'
+  lavender-canvas: '#f8f7fb'
+  page-text: '#232033'
   surface-white: '#ffffff'
   positive-green: '#147d64'
   negative-red: '#e12d39'
@@ -40,6 +39,8 @@ typography:
     fontWeight: 400
 rounded:
   sm: '4px'
+  control: '8px'
+  card: '12px'
   sheet: '18px'
   pill: '999px'
 spacing:
@@ -53,20 +54,20 @@ components:
   button-primary:
     backgroundColor: '{colors.actual-purple}'
     textColor: '{colors.surface-white}'
-    rounded: '{rounded.sm}'
+    rounded: '{rounded.control}'
     padding: '5px 10px'
   button-primary-hover:
     backgroundColor: '{colors.actual-purple-hover}'
     textColor: '{colors.surface-white}'
   button-normal:
     backgroundColor: '{colors.surface-white}'
-    textColor: '{colors.navy-ink}'
-    rounded: '{rounded.sm}'
+    textColor: '{colors.page-text}'
+    rounded: '{rounded.control}'
     padding: '5px 10px'
   input:
     backgroundColor: '{colors.surface-white}'
     textColor: '{colors.page-text}'
-    rounded: '{rounded.sm}'
+    rounded: '{rounded.control}'
     padding: '5px'
 ---
 
@@ -82,7 +83,7 @@ The system explicitly rejects fintech-startup gloss (gradient heroes, glassmorph
 
 **Key Characteristics:**
 
-- Table-first layouts with tabular numerals everywhere money appears
+- Tabular numerals wherever money appears, from budget cards to transaction lists
 - One accent (Actual Purple) used sparingly for primary actions and selection
 - Semantic color tokens only; components never hardcode hex values
 - Utilitarian, compact components built for daily repetition
@@ -90,22 +91,23 @@ The system explicitly rejects fintech-startup gloss (gradient heroes, glassmorph
 
 ## 2. Colors
 
-A calm navy-neutral base with one confident purple accent and strict semantic roles for money.
+A light lavender-neutral base with one confident purple accent and strict semantic roles for money.
 
 All hex values in this file (frontmatter included) are the light-theme palette mapping. The dark and midnight themes remap the same semantic roles to different palette values, so never use these hexes directly in components — route every color through the `theme.*` semantic tokens (see The Semantic Token Rule below).
 
 ### Primary
 
-- **Actual Purple** (#8719e0): The single brand accent. Primary buttons, selected rows and borders, active navigation, mobile header. Hover deepens to **Deep Purple** (#7300c3), so white text gains contrast on hover. Links use the accent too. The dark and midnight themes use a lighter purple fill (#9446ed) and lilac accent text.
+- **Iris** (#6655a7) marks primary actions, selected rows, navigation, and links. Hover deepens to #564494. Dark and Midnight use lighter iris accents with dark text on primary buttons. Mobile headers use the same neutral surfaces and text hierarchy as the workspace.
 
 ### Neutral
 
-- **Navy Ink** (#102a43): Sidebar background, darkest text. The app's anchor dark.
-- **Page Ink** (#272630): Default body text on light surfaces.
-- **Navy Slate** (#627d98): Secondary and subdued text, table headers.
-- **Navy Mist** (#e8ecf0): Page background, table borders, dividers.
-- **Navy Frost** (#f7fafc): Hover rows, raised header rows.
-- **Surface White** (#ffffff): Tables, cards, menus, modals.
+- **Page Ink** (#232033) gives headings, financial figures, and body text a dark plum tone.
+- **Plum Slate** (#585166) is used for supporting text and table headers.
+- **Lavender Border** (#e5e1eb) defines cards, rows, and dividers.
+- **Lavender Canvas** (#f8f7fb) sits behind the workspace and tints hovered rows.
+- **Surface White** (#ffffff) fills the navigation rail, tables, cards, menus, and modals in the light theme.
+- **Dark** uses a charcoal canvas (#191822), raised panels (#23212e), and an iris accent (#9a8be0).
+- **Midnight** uses a deeper canvas (#100f19) and a lighter iris accent (#a49ae8). Both dark themes use a soft primary text color (#e8e2f1).
 
 ### Tertiary (semantic money and status colors)
 
@@ -121,6 +123,14 @@ All hex values in this file (frontmatter included) are the light-theme palette m
 **The One Accent Rule.** Actual Purple appears on well under 10% of any screen: primary action, current selection, active nav. It never decorates.
 
 **The Never-Color-Alone Rule.** Positive/negative money state is conveyed by sign and context as well as color; green/red are reinforcement, never the only signal.
+
+## Welcome screen
+
+The first-run page introduces envelope budgeting in a two-tone headline that scales from 37px on narrow screens to 96px at desktop widths. It puts budget creation and the demo directly above a labelled working sample for cash flow and category spending. Feature sections alternate text and examples on desktop and stack in reading order on mobile. The welcome page uses the same theme roles and keyboard focus styles as the budget workspace.
+
+## Monthly budget
+
+The single-month budget puts money to assign and month totals in a tinted overview. Category groups appear as separate panels with spending, balances, and the budget editor in the context of each category. The group panels wrap to fit the available width. A compact month picker and the comparison menu sit next to the page title.
 
 ## 3. Typography
 
@@ -168,7 +178,7 @@ Control values for Button/Input (paddingY / paddingX / min-height, px):
 
 ## 4. Elevation
 
-Flat-first with ambient shadows. Structure comes from 1px borders (Navy Mist) and background shifts (White on Mist, Frost on hover), not depth. Shadows exist only to lift **transient** surfaces above the page: menus, tooltips, popovers, modals. Persistent surfaces like tables and cards sit flat or carry the faint card shadow at most.
+Flat-first with ambient shadows. Structure comes from 1px lavender borders and white surfaces on the lavender canvas, not depth. Shadows exist only to lift **transient** surfaces above the page: menus, tooltips, popovers, modals. Persistent surfaces like tables and cards sit flat or carry the faint card shadow at most.
 
 ### Shadow Vocabulary
 
@@ -186,31 +196,31 @@ Utilitarian and quick: compact paddings, instant state feedback, built for daily
 
 ### Spacing and Radius Scale
 
-Spacing comes from the `spacing` scale in `packages/component-library/src/tokens.ts`, a 4px grid: `xxs` 2, `xs` 4, `sm` 8, `md` 12, `lg` 16, `xl` 24. Radius comes from `radius` in the same file: `sm` 4, `sheet` 18, `pill` 999. New code uses these tokens. Many existing screens predate the scale and use 5, 10, 15 and 20px values, and table containers use a 6px radius that has no token.
+Spacing comes from the `spacing` scale in `packages/component-library/src/tokens.ts`, a 4px grid: `xxs` 2, `xs` 4, `sm` 8, `md` 12, `lg` 16, `xl` 24. Radius comes from `radius` in the same file: `sm` 4, `control` 8, `card` 12, `sheet` 18, and `pill` 999. Use the shared values for controls, panels, and tables.
 
 ### Buttons
 
-- **Shape:** Gently rounded (4px radius), compact padding (5px 10px)
+- **Shape:** Gently rounded (8px radius), compact padding (5px 10px)
 - **Primary:** Actual Purple background, white text; hover deepens to Deep Purple with a soft shadow transition (`box-shadow .25s`)
-- **Normal:** White background, Page Ink text, 1px navy border
+- **Normal:** White background, Page Ink text, 1px outline
 - **Bare:** Transparent, 5px padding; background tint on hover/press. The workhorse for in-table actions
 
 ### Inputs / Fields
 
-- **Style:** White background, 1px border, 4px radius, 5px padding
+- **Style:** White background, 1px border, 8px radius, 5px padding
 - **Focus:** Border switches to the selected accent; big inputs drop the border and take the ambient shadow instead
 - **Big variant:** 10px padding for mobile and prominent forms (40px minimum touch height on mobile)
 
 ### Cards / Containers
 
 - **Corner Style:** 6px radius on table containers (top corners), 4px elsewhere; mobile bottom sheets use 18px top corners and a flat bottom edge
-- **Background:** Surface White on Navy Mist page background
-- **Shadow Strategy:** Card shadow at most; structure via 1px Navy Mist border
+- **Background:** Surface White on Lavender Canvas
+- **Shadow Strategy:** Card shadow at most; structure via 1px Lavender Border
 - **Internal Padding:** 16-20px
 
 ### Navigation
 
-- **Sidebar:** Navy Ink background, light navy text; hover darkens the row, selection marked with a purple accent and purple text. Status states (pending/positive/failed) tint the item background gold/green/red
+- **Sidebar:** White in light mode with plum text, a soft hover, and a violet tint and label for the active destination. Status states (pending/positive/failed) tint the item background gold/green/red
 - **Mobile:** Purple header, white nav bar, purple selected item
 - **Mobile sheets:** Menus open as bottom sheets on the modal surface (`modalBackground`) with a grab handle in `pageTextSubdued` and hairline row dividers in `tooltipBorder`. Rows are full-width bare buttons, destructive rows in `errorText`, section labels in sentence case only when a sheet has two or more groups. Dismiss by swipe down, tap outside or Escape; no close button
 
@@ -220,7 +230,7 @@ Spacing comes from the `spacing` scale in `packages/component-library/src/tokens
 
 ### Signature Component: The Money Table
 
-The core surface of the app. White rows on 1px Navy Mist borders, Frost hover, purple-bordered selection, sticky header with Slate 13px text, amounts right-aligned in tabular figures colored by the semantic money tokens. Alternate-row striping is theme-controlled, never hardcoded.
+The core surface of the app. White rows on 1px Lavender Borders, Frost hover, purple-bordered selection, sticky header with Slate 13px text, amounts right-aligned in tabular figures colored by the semantic money tokens. Alternate-row striping is theme-controlled, never hardcoded.
 
 ## 6. Do's and Don'ts
 

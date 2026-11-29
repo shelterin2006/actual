@@ -35,11 +35,10 @@ export function SidebarHeader({ children }: SidebarHeaderProps) {
         flexDirection: 'row',
         alignItems: 'center',
         gap: spacing.sm,
-        padding: `${spacing.md}px ${spacing.md}px ${spacing.sm}px`,
+        padding: `${spacing.lg}px ${spacing.lg}px ${spacing.md}px`,
         paddingTop: hasMacOSWindowButtons()
           ? MAC_WINDOW_BUTTONS_INSET
-          : spacing.md,
-        borderBottom: `1px solid ${theme.sidebarBorder}`,
+          : spacing.lg,
         userSelect: 'none',
         flexShrink: 0,
       }}

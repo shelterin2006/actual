@@ -2,6 +2,8 @@
 /data/*
 !data/.gitkeep
 /data2
+/actual-data/
+/actual-backups/
 Actual-*
 !actual-server.ts
 **/xcuserdata/*

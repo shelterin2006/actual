@@ -24,12 +24,25 @@ test.describe('Onboarding', () => {
   });
 
   test('checks the page visuals', async () => {
-    await expect(page.getByText('Welcome to Actual')).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'A clearer plan for your money.' }),
+    ).toBeVisible();
     await expect(page).toMatchThemeScreenshots();
 
     await configurationPage.clickOnConnectServer();
     await expect(configurationPage.heading).toHaveText('Connect to a server');
     await expect(page).toMatchThemeScreenshots();
+  });
+
+  test('switches between sample reports before opening the demo budget', async () => {
+    await expect(
+      page.getByRole('heading', { name: 'Cash flow' }),
+    ).toBeVisible();
+    await page.getByRole('button', { name: 'Spending', exact: true }).click();
+    await expect(
+      page.getByRole('heading', { name: 'Spending by category' }),
+    ).toBeVisible();
+    await configurationPage.createDemoFile();
   });
 
   test('creates a new budget file by importing YNAB4 budget', async () => {

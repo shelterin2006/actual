@@ -18,6 +18,7 @@ vi.mock('./languages', () => ({
     '/locale/en.json': vi.fn(),
     '/locale/uk.json': vi.fn(),
     '/locale/pt-BR.json': vi.fn(),
+    '/locale/vi.json': vi.fn(),
   },
 }));
 
@@ -63,6 +64,15 @@ describe('setI18NextLanguage', () => {
     setI18NextLanguage(language);
 
     expect(vi.mocked(i18n).changeLanguage).toHaveBeenCalledWith(language);
+  });
+
+  test('uses Vietnamese text and document language for a Vietnamese browser', () => {
+    vi.stubGlobal('navigator', { languages: ['vi-VN', 'en-US'] });
+
+    setI18NextLanguage(null);
+
+    expect(vi.mocked(i18n).changeLanguage).toHaveBeenCalledWith('vi');
+    expect(document.documentElement.lang).toBe('vi');
   });
 
   test('should fallback to base language if the provided language has an unknown region code', () => {

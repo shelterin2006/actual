@@ -1,6 +1,5 @@
-import React, { useRef } from 'react';
-import type { RefObject } from 'react';
-import { useTranslation } from 'react-i18next';
+import React from 'react';
+import { Trans, useTranslation } from 'react-i18next';
 
 import { Button } from '@actual-app/components/button';
 import { SvgArrowButtonRight1 } from '@actual-app/components/icons/v2';
@@ -12,7 +11,6 @@ import type { Query } from '@actual-app/core/shared/query';
 import { getScheduledAmount } from '@actual-app/core/shared/schedules';
 import { isPreviewId } from '@actual-app/core/shared/transactions';
 import type { AccountEntity } from '@actual-app/core/types/models';
-import { useHover } from 'usehooks-ts';
 
 import { FinancialText } from '#components/FinancialText';
 import { PrivacyFilter } from '#components/PrivacyFilter';
@@ -193,8 +191,6 @@ export function Balances({
   filteredAmount,
 }: BalancesProps) {
   const selectedItems = useSelectedItems();
-  const buttonRef = useRef<HTMLButtonElement>(null);
-  const isButtonHovered = useHover(buttonRef as RefObject<HTMLButtonElement>);
 
   return (
     <View
@@ -202,61 +198,57 @@ export function Balances({
         flexDirection: 'row',
         flexWrap: 'wrap',
         alignItems: 'center',
-        marginTop: -5,
-        marginLeft: -5,
-        gap: 10,
+        gap: 8,
       }}
     >
-      <Button
-        ref={buttonRef}
-        data-testid="account-balance"
-        variant="bare"
-        onPress={onToggleExtraBalances}
-        style={{
-          paddingTop: 1,
-          paddingBottom: 1,
-        }}
-      >
-        <CellValue
-          binding={
-            { ...balanceQuery, value: 0 } as Binding<
-              'balance',
-              `balance-query-${string}`
-            >
-          }
-          type="financial"
+      <View>
+        <Text style={{ fontSize: 12, color: theme.pageTextSubdued }}>
+          <Trans>Balance</Trans>
+        </Text>
+        <Button
+          data-testid="account-balance"
+          variant="bare"
+          aria-expanded={showExtraBalances}
+          onPress={onToggleExtraBalances}
+          style={{ alignSelf: 'flex-start', marginLeft: -5 }}
         >
-          {props => (
-            <CellValueText
-              {...props}
-              style={{
-                fontSize: 22,
-                fontWeight: 400,
-                color:
-                  props.value < 0
-                    ? theme.numberNegative
-                    : props.value > 0
-                      ? theme.numberPositive
-                      : theme.pageTextSubdued,
-              }}
-            />
-          )}
-        </CellValue>
+          <CellValue
+            binding={
+              { ...balanceQuery, value: 0 } as Binding<
+                'balance',
+                `balance-query-${string}`
+              >
+            }
+            type="financial"
+          >
+            {props => (
+              <CellValueText
+                {...props}
+                style={{
+                  fontSize: 25,
+                  fontWeight: 650,
+                  color:
+                    props.value < 0
+                      ? theme.numberNegative
+                      : props.value > 0
+                        ? theme.numberPositive
+                        : theme.pageTextSubdued,
+                }}
+              />
+            )}
+          </CellValue>
 
-        <SvgArrowButtonRight1
-          style={{
-            width: 10,
-            height: 10,
-            marginLeft: 10,
-            color: theme.pillText,
-            transform: showExtraBalances ? 'rotateZ(180deg)' : 'rotateZ(0)',
-            opacity:
-              isButtonHovered || selectedItems.size > 0 || showExtraBalances
-                ? 1
-                : 0,
-          }}
-        />
-      </Button>
+          <SvgArrowButtonRight1
+            style={{
+              width: 10,
+              height: 10,
+              marginLeft: 8,
+              color: theme.pillText,
+              transform: showExtraBalances ? 'rotateZ(90deg)' : undefined,
+            }}
+          />
+        </Button>
+      </View>
 
       {showExtraBalances && <MoreBalances balanceQuery={balanceQuery} />}
 

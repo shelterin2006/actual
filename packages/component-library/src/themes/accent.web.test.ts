@@ -50,19 +50,23 @@ describe('deriveAccentCss', () => {
         deriveAccentCss('light', `:root { --color-accent: ${accent}; }`),
       );
       expect(
-        wcagContrast(derived.sidebarItemAccentSelected, palette.navy900),
+        wcagContrast(derived.sidebarItemAccentSelected, palette.white),
         accent,
       ).toBeGreaterThanOrEqual(4.5);
     }
   });
 
   it('works out the sidebar selection against a sidebar the theme sets', () => {
+    const background = '#181521';
     const derived = declarations(
-      deriveAccentCss('light', ':root { --color-sidebarBackground: #ffffff; }'),
+      deriveAccentCss(
+        'light',
+        `:root { --color-sidebarBackground: ${background}; }`,
+      ),
     );
 
     expect(
-      wcagContrast(derived.sidebarItemAccentSelected, '#ffffff'),
+      wcagContrast(derived.sidebarItemAccentSelected, background),
     ).toBeGreaterThanOrEqual(7);
   });
 
@@ -76,7 +80,9 @@ describe('deriveAccentCss', () => {
     );
 
     expect(Object.keys(deep)).not.toHaveLength(0);
-    expect(pale.calendarSelectedText).toBe('#000000');
+    expect(pale.calendarSelectedText ?? builtIn.calendarSelectedText).toBe(
+      '#000000',
+    );
     expect(deep.calendarSelectedText ?? builtIn.calendarSelectedText).toBe(
       '#ffffff',
     );
@@ -147,9 +153,12 @@ describe('deriveAccentCss', () => {
   });
 
   it('writes only the colors that differ from the built-in theme', () => {
-    expect(deriveAccentCss('light', ':root { --color-accent: #8719e0; }')).toBe(
-      null,
-    );
+    expect(
+      deriveAccentCss(
+        'light',
+        `:root { --color-accent: ${palette.violet500}; }`,
+      ),
+    ).toBe(null);
     expect(
       Object.keys(
         declarations(
@@ -200,7 +209,7 @@ describe('deriveAccentCss', () => {
     const full = deriveAccent('#0a7d5a', {
       surface: '#101418',
       page: '#000000',
-      mobilePage: palette.navy700,
+      mobilePage: palette.graphite900,
     });
 
     for (const name of derivedAccentTokens) {

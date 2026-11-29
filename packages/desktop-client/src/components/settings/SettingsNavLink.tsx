@@ -19,44 +19,18 @@ type SettingsNavLinkProps = {
 export function SettingsNavLink({ title, Icon, to }: SettingsNavLinkProps) {
   const { isNarrowWidth } = useResponsive();
 
-  if (isNarrowWidth) {
-    return (
-      <NavLink
-        to={to}
-        className={css({
-          ...styles.mediumText,
-          display: 'flex',
-          alignItems: 'center',
-          gap: spacing.md,
-          minHeight: styles.mobileMinHeight,
-          paddingInline: spacing.lg,
-          textDecoration: 'none',
-          color: theme.settingsNavItemText,
-          '& + &': { borderTop: `1px solid ${theme.settingsCardBorder}` },
-        })}
-      >
-        <Icon width={16} height={16} style={{ flexShrink: 0 }} />
-        <span style={{ flex: 1 }}>{title}</span>
-        <SvgCheveronRight
-          width={20}
-          height={20}
-          style={{ flexShrink: 0, opacity: 0.5 }}
-        />
-      </NavLink>
-    );
-  }
-
   return (
     <NavLink
       to={to}
       className={({ isActive }) =>
         css({
-          ...styles.smallText,
+          ...(isNarrowWidth ? styles.mediumText : styles.smallText),
           display: 'flex',
           alignItems: 'center',
-          gap: spacing.sm,
-          padding: spacing.sm,
-          borderRadius: radius.sm,
+          gap: spacing.md,
+          minHeight: isNarrowWidth ? styles.mobileMinHeight : 38,
+          padding: `${spacing.xs}px ${spacing.md}px`,
+          borderRadius: radius.sheet / 2,
           textDecoration: 'none',
           fontWeight: isActive ? 600 : 500,
           color: isActive
@@ -70,11 +44,25 @@ export function SettingsNavLink({ title, Icon, to }: SettingsNavLinkProps) {
               ? theme.settingsNavItemBackgroundSelected
               : theme.settingsNavItemBackgroundHover,
           },
+          ':focus-visible': {
+            outline: `2px solid ${theme.accentBorder}`,
+            outlineOffset: 2,
+          },
         })
       }
     >
-      <Icon width={15} height={15} style={{ flexShrink: 0 }} />
-      {title}
+      <Icon aria-hidden width={16} height={16} style={{ flexShrink: 0 }} />
+      <span style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>
+        {title}
+      </span>
+      {isNarrowWidth && (
+        <SvgCheveronRight
+          aria-hidden
+          width={18}
+          height={18}
+          style={{ flexShrink: 0, opacity: 0.5 }}
+        />
+      )}
     </NavLink>
   );
 }

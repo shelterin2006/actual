@@ -163,10 +163,9 @@ function getBudgetTourSteps({ navigate, budgetType }: TourStepDeps): Step[] {
       title: <Trans>Categories</Trans>,
       content: (
         <Trans>
-          Each row in the budget is a category. Click the{' '}
-          <strong>Budgeted</strong> amount to assign money to a category, and
-          keep an eye on the <strong>Balance</strong> column to see how much is
-          left to spend.
+          Select a category's <strong>Budgeted</strong> amount to assign money,
+          and check its <strong>Balance</strong> to see how much is left to
+          spend.
         </Trans>
       ),
     },
@@ -178,8 +177,8 @@ function getBudgetTourSteps({ navigate, budgetType }: TourStepDeps): Step[] {
       content: (
         <Trans>
           Every month gets its own budget. Use the month picker to move between
-          months, and the calendar icons on the left to choose how many months
-          are shown side by side.
+          months. Select <strong>Compare months</strong> to see several months
+          side by side.
         </Trans>
       ),
     },

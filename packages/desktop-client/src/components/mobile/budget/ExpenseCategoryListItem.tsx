@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import type { ComponentPropsWithoutRef } from 'react';
 import { GridListItem } from 'react-aria-components';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 
 import { Button } from '@actual-app/components/button';
 import { SvgCheveronRight } from '@actual-app/components/icons/v1';
@@ -9,9 +9,9 @@ import { styles } from '@actual-app/components/styles';
 import type { CSSProperties } from '@actual-app/components/styles';
 import { Text } from '@actual-app/components/text';
 import { theme } from '@actual-app/components/theme';
+import { spacing } from '@actual-app/components/tokens';
 import { View } from '@actual-app/components/view';
 import type { BudgetType } from '@actual-app/core/server/prefs';
-import * as monthUtils from '@actual-app/core/shared/months';
 import type { IntegerAmount } from '@actual-app/core/shared/util';
 import type { CategoryEntity } from '@actual-app/core/types/models';
 
@@ -27,34 +27,20 @@ import { envelopeBudget, trackingBudget } from '#spreadsheet/bindings';
 
 import { BalanceCell } from './BalanceCell';
 import { BudgetCell } from './BudgetCell';
-import { getColumnWidth, ROW_HEIGHT } from './BudgetTable';
+import { metricLabelStyle, metricLayoutStyle } from './budgetStyles';
 import { SpentCell } from './SpentCell';
 
 type ExpenseCategoryNameProps = {
   category: CategoryEntity;
   onEditCategory: (id: CategoryEntity['id']) => void;
-  show3Columns: boolean;
 };
 
 function ExpenseCategoryName({
   category,
   onEditCategory,
-  show3Columns,
 }: ExpenseCategoryNameProps) {
-  const sidebarColumnWidth = getColumnWidth({
-    show3Columns,
-    isSidebar: true,
-  });
-
   return (
-    <View
-      style={{
-        flex: 1,
-        justifyContent: 'center',
-        alignItems: 'flex-start',
-      }}
-    >
-      {/* Hidden drag button */}
+    <View>
       <Button
         slot="drag"
         style={{
@@ -67,35 +53,30 @@ function ExpenseCategoryName({
       />
       <Button
         variant="bare"
+        size="extra-large"
         style={{
-          maxWidth: sidebarColumnWidth,
+          justifyContent: 'space-between',
+          paddingInline: 0,
+          textAlign: 'start',
         }}
-        onPress={() => onEditCategory?.(category.id)}
+        onPress={() => onEditCategory(category.id)}
       >
-        <View
+        <Text
           style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'flex-start',
+            ...styles.lineClamp(2),
+            fontSize: 15,
+            fontWeight: 620,
           }}
+          data-testid="category-name"
         >
-          <Text
-            style={{
-              ...styles.lineClamp(2),
-              width: sidebarColumnWidth,
-              textAlign: 'left',
-              ...styles.smallText,
-            }}
-            data-testid="category-name"
-          >
-            {category.name}
-          </Text>
-          <SvgCheveronRight
-            style={{ flexShrink: 0, color: theme.tableTextSubdued }}
-            width={14}
-            height={14}
-          />
-        </View>
+          {category.name}
+        </Text>
+        <SvgCheveronRight
+          style={{ flexShrink: 0, color: theme.pageTextLight }}
+          width={14}
+          height={14}
+          aria-hidden="true"
+        />
       </Button>
     </View>
   );
@@ -121,10 +102,6 @@ function ExpenseCategoryCells({
   onShowActivity,
 }: ExpenseCategoryCellsProps) {
   const { t } = useTranslation();
-  const columnWidth = getColumnWidth({
-    show3Columns,
-    isSidebar: false,
-  });
   const [budgetType = 'envelope'] = useSyncedPref('budgetType');
 
   const budgeted =
@@ -145,50 +122,47 @@ function ExpenseCategoryCells({
   return (
     <View
       style={{
-        justifyContent: 'flex-end',
-        alignItems: 'center',
-        flexDirection: 'row',
+        ...metricLayoutStyle,
+        '& button': {
+          width: '100%',
+          maxWidth: 'none',
+          minHeight: styles.mobileMinHeight,
+          justifyContent: 'center',
+        },
       }}
     >
-      <View
-        style={{
-          ...(!show3Columns && !showBudgetedColumn && { display: 'none' }),
-          width: columnWidth,
-          justifyContent: 'center',
-          alignItems: 'flex-end',
-        }}
-      >
-        <BudgetCell
-          binding={budgeted}
-          type="financial"
-          category={category}
-          month={month}
-          onBudgetAction={onBudgetAction}
-        />
-      </View>
-      <View
-        style={{
-          ...(!show3Columns && showBudgetedColumn && { display: 'none' }),
-          width: columnWidth,
-          justifyContent: 'center',
-          alignItems: 'flex-end',
-        }}
-      >
-        <SpentCell
-          binding={spent}
-          category={category}
-          month={month}
-          show3Columns={show3Columns}
-          onPress={onShowActivity}
-        />
-      </View>
-      <View
-        style={{
-          width: columnWidth,
-          justifyContent: 'center',
-          alignItems: 'flex-end',
-        }}
-      >
+      {(show3Columns || showBudgetedColumn) && (
+        <View style={{ gap: spacing.xs }}>
+          <Text style={metricLabelStyle}>
+            <Trans>Budgeted</Trans>
+          </Text>
+          <BudgetCell
+            binding={budgeted}
+            type="financial"
+            category={category}
+            month={month}
+            onBudgetAction={onBudgetAction}
+          />
+        </View>
+      )}
+      {(show3Columns || !showBudgetedColumn) && (
+        <View style={{ gap: spacing.xs }}>
+          <Text style={metricLabelStyle}>
+            <Trans>Spent</Trans>
+          </Text>
+          <SpentCell
+            binding={spent}
+            category={category}
+            month={month}
+            show3Columns={show3Columns}
+            onPress={onShowActivity}
+          />
+        </View>
+      )}
+      <View style={{ gap: spacing.xs }}>
+        <Text style={metricLabelStyle}>
+          <Trans>Balance</Trans>
+        </Text>
         <BalanceCell
           binding={balance}
           category={category}
@@ -455,24 +429,14 @@ export function ExpenseCategoryListItem({
     >
       <View
         style={{
-          height: ROW_HEIGHT,
-          borderColor: theme.tableBorder,
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          paddingLeft: 5,
-          paddingRight: 5,
-          borderBottomWidth: 1,
-          opacity: isHidden ? 0.5 : undefined,
-          backgroundColor: monthUtils.isCurrentMonth(month)
-            ? theme.budgetCurrentMonth
-            : theme.budgetOtherMonth,
+          padding: `${spacing.xs}px ${spacing.md}px ${spacing.md}px`,
+          borderTop: `1px solid ${theme.border}`,
+          opacity: isHidden ? 0.6 : undefined,
         }}
       >
         <ExpenseCategoryName
           category={category}
           onEditCategory={onEditCategory}
-          show3Columns={show3Columns}
         />
         <ExpenseCategoryCells
           key={`${category.id}-${show3Columns}-${showBudgetedColumn}`}

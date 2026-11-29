@@ -17,6 +17,7 @@ import { SvgMenu } from '@actual-app/components/icons/v1';
 import { Popover } from '@actual-app/components/popover';
 import { Text } from '@actual-app/components/text';
 import { theme } from '@actual-app/components/theme';
+import { spacing } from '@actual-app/components/tokens';
 import { View } from '@actual-app/components/view';
 import type { DashboardPageEntity } from '@actual-app/core/types/models';
 import { css } from '@emotion/css';
@@ -117,44 +118,31 @@ export function DashboardSelector({
   return (
     <DialogTrigger>
       <Button
+        size="large"
         ref={triggerRef}
         onPress={() => setMenuOpen(true)}
         style={{
-          flexGrow: 1,
-          flexShrink: 1,
-          flexBasis: 'auto',
-          whiteSpace: 'nowrap',
-          overflow: 'hidden',
-          textOverflow: 'ellipsis',
+          alignSelf: 'flex-start',
+          maxWidth: 'min(50vw, 220px)',
           minWidth: 0,
-          display: 'flex',
           alignItems: 'center',
-          gap: '5px',
+          gap: spacing.sm,
         }}
       >
-        <View
+        <span
           style={{
-            flexGrow: 1,
-            flexShrink: 1,
-            flexBasis: 'auto',
             whiteSpace: 'nowrap',
             overflow: 'hidden',
             textOverflow: 'ellipsis',
-            minWidth: 0,
-            textAlign: 'center',
           }}
         >
           {currentDashboard.name}
-        </View>
+        </span>
         <SvgExpandArrow
-          width={7}
-          height={7}
-          style={{
-            flexGrow: 0,
-            flexShrink: 0,
-            flexBasis: 'auto',
-            marginLeft: 5,
-          }}
+          aria-hidden
+          width={9}
+          height={9}
+          style={{ flexShrink: 0 }}
         />
       </Button>
 

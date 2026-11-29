@@ -10,12 +10,17 @@ import {
 } from '@actual-app/components/icons/v2';
 import { Popover } from '@actual-app/components/popover';
 import { SpaceBetween } from '@actual-app/components/space-between';
-import { styles } from '@actual-app/components/styles';
 import { theme } from '@actual-app/components/theme';
 import { View } from '@actual-app/components/view';
 import * as monthUtils from '@actual-app/core/shared/months';
 import { css } from '@emotion/css';
 
+import type { BudgetSummaryProps } from '#components/budget';
+import {
+  budgetBoardAmount,
+  budgetBoardSummary,
+  budgetBoardSummaryBody,
+} from '#components/budget/budgetBoardStyles';
 import { useTrackingBudget } from '#components/budget/tracking/TrackingBudgetContext';
 import { NotesButton } from '#components/NotesButton';
 import { useLocale } from '#hooks/useLocale';
@@ -27,10 +32,7 @@ import { ExpenseTotal } from './ExpenseTotal';
 import { IncomeTotal } from './IncomeTotal';
 import { Saved } from './Saved';
 
-type BudgetSummaryProps = {
-  month: string;
-};
-export function BudgetSummary({ month }: BudgetSummaryProps) {
+export function BudgetSummary({ month, isBoard = false }: BudgetSummaryProps) {
   const locale = useLocale();
   const { t } = useTranslation();
   const {
@@ -67,8 +69,8 @@ export function BudgetSummary({ month }: BudgetSummaryProps) {
           month === currentMonth
             ? theme.budgetCurrentMonth
             : theme.budgetOtherMonth,
-        boxShadow: styles.cardShadow,
-        borderRadius: 6,
+        border: `1px solid ${theme.tableBorder}`,
+        borderRadius: 12,
         marginLeft: 0,
         marginRight: 0,
         marginTop: 5,
@@ -80,9 +82,10 @@ export function BudgetSummary({ month }: BudgetSummaryProps) {
           opacity: 0,
           transition: 'opacity .25s',
         },
-        '&:hover .hover-visible': {
+        '&:hover .hover-visible, &:focus-within .hover-visible': {
           opacity: 1,
         },
+        ...(isBoard && budgetBoardSummary),
       }}
     >
       <SheetNameProvider name={monthUtils.sheetForMonth(month)}>
@@ -90,12 +93,13 @@ export function BudgetSummary({ month }: BudgetSummaryProps) {
           style={{
             padding: '0 13px',
             ...(collapsed ? { margin: '10px 0' } : { marginTop: 16 }),
+            ...(isBoard && { padding: '0 88px 0 49px', margin: '16px 0 0' }),
           }}
         >
           <View
             style={{
               position: 'absolute',
-              left: 10,
+              left: isBoard ? 15 : 10,
               top: 0,
             }}
           >
@@ -106,7 +110,7 @@ export function BudgetSummary({ month }: BudgetSummaryProps) {
                   ? t('Expand month summary')
                   : t('Collapse month summary')
               }
-              className="hover-visible"
+              className={isBoard ? undefined : 'hover-visible'}
               onPress={onToggleSummaryCollapse}
             >
               <ExpandOrCollapseIcon
@@ -120,14 +124,16 @@ export function BudgetSummary({ month }: BudgetSummaryProps) {
 
           <div
             className={css({
-              textAlign: 'center',
+              textAlign: isBoard ? 'start' : 'center',
               marginTop: 3,
               fontSize: 18,
-              fontWeight: 500,
+              fontWeight: 600,
               textDecorationSkip: 'ink',
             })}
           >
-            {monthUtils.format(month, 'MMMM', locale)}
+            {isBoard
+              ? t('Monthly overview')
+              : monthUtils.format(month, 'MMMM', locale)}
           </div>
 
           <View
@@ -232,7 +238,22 @@ export function BudgetSummary({ month }: BudgetSummaryProps) {
           </View>
         </View>
 
-        {!collapsed && (
+        {isBoard && (
+          <View style={budgetBoardSummaryBody}>
+            <Saved
+              projected={month >= currentMonth}
+              style={{ alignItems: 'flex-start' }}
+              amountStyle={budgetBoardAmount}
+            />
+            {!collapsed && (
+              <SpaceBetween direction="vertical" gap={10}>
+                <IncomeTotal />
+                <ExpenseTotal />
+              </SpaceBetween>
+            )}
+          </View>
+        )}
+        {!isBoard && !collapsed && (
           <SpaceBetween
             direction="vertical"
             gap={10}
@@ -250,24 +271,25 @@ export function BudgetSummary({ month }: BudgetSummaryProps) {
           </SpaceBetween>
         )}
 
-        {collapsed ? (
-          <View
-            style={{
-              alignItems: 'center',
-              padding: '10px 20px',
-              justifyContent: 'space-between',
-              backgroundColor: theme.budgetHeaderCurrentMonth,
-              borderTop: '1px solid ' + theme.tableBorder,
-            }}
-          >
-            <Saved projected={month >= currentMonth} />
-          </View>
-        ) : (
-          <Saved
-            projected={month >= currentMonth}
-            style={{ marginTop: 13, marginBottom: 20 }}
-          />
-        )}
+        {!isBoard &&
+          (collapsed ? (
+            <View
+              style={{
+                alignItems: 'center',
+                padding: '10px 20px',
+                justifyContent: 'space-between',
+                backgroundColor: theme.budgetHeaderCurrentMonth,
+                borderTop: '1px solid ' + theme.tableBorder,
+              }}
+            >
+              <Saved projected={month >= currentMonth} />
+            </View>
+          ) : (
+            <Saved
+              projected={month >= currentMonth}
+              style={{ marginTop: 13, marginBottom: 20 }}
+            />
+          ))}
       </SheetNameProvider>
     </View>
   );

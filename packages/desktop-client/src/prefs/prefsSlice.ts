@@ -106,6 +106,7 @@ export const loadGlobalPrefs = createAppAsyncThunk(
         synced: getState().prefs.synced,
       }),
     );
+    setI18NextLanguage(globalPrefs.language ?? '');
     return globalPrefs;
   },
 );
@@ -124,6 +125,9 @@ export const saveGlobalPrefs = createAppAsyncThunk(
     await send('save-global-prefs', prefs);
     globalPrefsSaveCount++;
     dispatch(mergeGlobalPrefs(prefs));
+    if (prefs.language !== undefined) {
+      setI18NextLanguage(prefs.language);
+    }
     onSaveGlobalPrefs?.();
   },
 );

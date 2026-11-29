@@ -1,31 +1,34 @@
 import { useCallback, useMemo } from 'react';
 import type { ComponentPropsWithoutRef } from 'react';
 import { GridListItem } from 'react-aria-components';
+import { Trans, useTranslation } from 'react-i18next';
 
 import { Button } from '@actual-app/components/button';
-import { Card } from '@actual-app/components/card';
 import { SvgExpandArrow } from '@actual-app/components/icons/v0';
 import { SvgCheveronRight } from '@actual-app/components/icons/v1';
 import { styles } from '@actual-app/components/styles';
-import type { CSSProperties } from '@actual-app/components/styles';
 import { Text } from '@actual-app/components/text';
 import { theme } from '@actual-app/components/theme';
+import { spacing } from '@actual-app/components/tokens';
 import { View } from '@actual-app/components/view';
-import * as monthUtils from '@actual-app/core/shared/months';
 import type {
   CategoryEntity,
   CategoryGroupEntity,
 } from '@actual-app/core/types/models';
-import { css } from '@emotion/css';
 import { AutoTextSize } from 'auto-text-size';
 
 import { PrivacyFilter } from '#components/PrivacyFilter';
 import { CellValue } from '#components/spreadsheet/CellValue';
 import { useFormat } from '#hooks/useFormat';
 import { useSyncedPref } from '#hooks/useSyncedPref';
+import type { Binding } from '#spreadsheet';
 import { envelopeBudget, trackingBudget } from '#spreadsheet/bindings';
 
-import { getColumnWidth, ROW_HEIGHT } from './BudgetTable';
+import {
+  groupPanelStyle,
+  metricLabelStyle,
+  metricLayoutStyle,
+} from './budgetStyles';
 import { ExpenseCategoryList } from './ExpenseCategoryList';
 
 type ExpenseGroupListItemProps = ComponentPropsWithoutRef<
@@ -81,15 +84,9 @@ export function ExpenseGroupListItem({
 
   return (
     <GridListItem textValue={categoryGroup.name} {...props}>
-      <Card
-        style={{
-          marginTop: 4,
-          marginBottom: 4,
-        }}
-      >
+      <View style={groupPanelStyle}>
         <ExpenseGroupHeader
           categoryGroup={categoryGroup}
-          month={month}
           showBudgetedColumn={showBudgetedColumn}
           show3Columns={show3Columns}
           onEditCategoryGroup={onEditCategoryGroup}
@@ -108,14 +105,13 @@ export function ExpenseGroupListItem({
           show3Columns={show3Columns}
           showBudgetedColumn={showBudgetedColumn}
         />
-      </Card>
+      </View>
     </GridListItem>
   );
 }
 
 type ExpenseGroupHeaderProps = {
   categoryGroup: CategoryGroupEntity;
-  month: string;
   onEditCategoryGroup: (id: CategoryGroupEntity['id']) => void;
   isCollapsed: (id: CategoryGroupEntity['id']) => boolean;
   onToggleCollapse: (id: CategoryGroupEntity['id']) => void;
@@ -126,7 +122,6 @@ type ExpenseGroupHeaderProps = {
 
 export function ExpenseGroupHeader({
   categoryGroup,
-  month,
   onEditCategoryGroup,
   show3Columns,
   showBudgetedColumn,
@@ -140,17 +135,10 @@ export function ExpenseGroupHeader({
       onClick={() => onToggleCollapse(categoryGroup.id)}
       style={{
         cursor: 'pointer',
-        height: ROW_HEIGHT,
-        borderBottomWidth: 1,
-        borderColor: theme.tableBorder,
-        flexDirection: 'row',
-        alignItems: 'center',
-        paddingLeft: 5,
-        paddingRight: 5,
-        opacity: isHidden ? 0.5 : undefined,
-        backgroundColor: monthUtils.isCurrentMonth(month)
-          ? theme.budgetHeaderCurrentMonth
-          : theme.budgetHeaderOtherMonth,
+        gap: spacing.xs,
+        padding: `${spacing.xs}px ${spacing.md}px ${spacing.md}px`,
+        opacity: isHidden ? 0.6 : undefined,
+        backgroundColor: theme.budgetHeaderCurrentMonth,
       }}
     >
       <ExpenseGroupName
@@ -158,7 +146,6 @@ export function ExpenseGroupHeader({
         onEditCategoryGroup={onEditCategoryGroup}
         isCollapsed={isCollapsed}
         onToggleCollapse={onToggleCollapse}
-        show3Columns={show3Columns}
       />
       <ExpenseGroupCells
         group={categoryGroup}
@@ -174,7 +161,6 @@ type ExpenseGroupNameProps = {
   onEditCategoryGroup: (id: CategoryGroupEntity['id']) => void;
   isCollapsed: (id: CategoryGroupEntity['id']) => boolean;
   onToggleCollapse: (id: CategoryGroupEntity['id']) => void;
-  show3Columns: boolean;
 };
 
 function ExpenseGroupName({
@@ -182,23 +168,14 @@ function ExpenseGroupName({
   onEditCategoryGroup,
   isCollapsed,
   onToggleCollapse,
-  show3Columns,
 }: ExpenseGroupNameProps) {
-  const sidebarColumnWidth = getColumnWidth({
-    show3Columns,
-    isSidebar: true,
-    offset: -3.5,
-  });
+  const { t } = useTranslation();
+  const collapsed = isCollapsed(group.id);
+
   return (
     <View
-      style={{
-        flex: 1,
-        flexDirection: 'row',
-        justifyContent: 'flex-start',
-        width: sidebarColumnWidth,
-      }}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xxs }}
     >
-      {/* Hidden drag button */}
       <Button
         slot="drag"
         style={{
@@ -211,58 +188,46 @@ function ExpenseGroupName({
       />
       <Button
         variant="bare"
-        className={css({
-          flexShrink: 0,
-          color: theme.pageTextSubdued,
-          '&[data-pressed]': {
-            backgroundColor: 'transparent',
-          },
-          marginLeft: -5,
-        })}
+        size="extra-large"
+        style={{ color: theme.pageTextLight, paddingInline: spacing.sm }}
+        aria-expanded={!collapsed}
+        aria-label={
+          collapsed
+            ? t('Expand {{groupName}}', { groupName: group.name })
+            : t('Collapse {{groupName}}', { groupName: group.name })
+        }
         onPress={() => onToggleCollapse(group.id)}
       >
         <SvgExpandArrow
-          width={8}
-          height={8}
-          style={{
-            flexShrink: 0,
-            transition: 'transform .1s',
-            transform: isCollapsed(group.id) ? 'rotate(-90deg)' : '',
-          }}
+          width={10}
+          height={10}
+          aria-hidden="true"
+          style={{ transform: collapsed ? 'rotate(-90deg)' : undefined }}
         />
       </Button>
       <Button
         variant="bare"
+        size="extra-large"
         style={{
-          maxWidth: sidebarColumnWidth,
+          flex: 1,
+          justifyContent: 'space-between',
+          paddingInline: spacing.xs,
+          textAlign: 'start',
         }}
         onPress={() => onEditCategoryGroup(group.id)}
       >
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'flex-start',
-          }}
+        <Text
+          data-testid="category-group-name"
+          style={{ ...styles.lineClamp(2), fontSize: 16, fontWeight: 680 }}
         >
-          <Text
-            style={{
-              ...styles.lineClamp(2),
-              width: sidebarColumnWidth,
-              textAlign: 'left',
-              ...styles.smallText,
-              fontWeight: '500',
-            }}
-            data-testid="category-group-name"
-          >
-            {group.name}
-          </Text>
-          <SvgCheveronRight
-            style={{ flexShrink: 0, color: theme.tableTextSubdued }}
-            width={14}
-            height={14}
-          />
-        </View>
+          {group.name}
+        </Text>
+        <SvgCheveronRight
+          width={14}
+          height={14}
+          aria-hidden="true"
+          style={{ flexShrink: 0, color: theme.pageTextLight }}
+        />
       </Button>
     </View>
   );
@@ -280,118 +245,61 @@ function ExpenseGroupCells({
   showBudgetedColumn,
 }: ExpenseGroupCellsProps) {
   const [budgetType = 'envelope'] = useSyncedPref('budgetType');
-  const format = useFormat();
-
-  const columnWidth = getColumnWidth({ show3Columns });
-
-  const amountStyle: CSSProperties = {
-    ...styles.tnum,
-    width: columnWidth,
-    fontSize: 12,
-    fontWeight: '500',
-    paddingLeft: 5,
-    textAlign: 'right',
-  };
-
-  const budgeted =
-    budgetType === 'tracking'
-      ? trackingBudget.groupBudgeted(group.id)
-      : envelopeBudget.groupBudgeted(group.id);
-
-  const spent =
-    budgetType === 'tracking'
-      ? trackingBudget.groupSumAmount(group.id)
-      : envelopeBudget.groupSumAmount(group.id);
-
-  const balance =
-    budgetType === 'tracking'
-      ? trackingBudget.groupBalance(group.id)
-      : envelopeBudget.groupBalance(group.id);
+  const budget = budgetType === 'tracking' ? trackingBudget : envelopeBudget;
 
   return (
-    <View
-      style={{
-        flexDirection: 'row',
-        justifyContent: 'flex-end',
-        alignItems: 'center',
-        paddingRight: 5,
-      }}
-    >
-      <View
-        style={{
-          ...(!show3Columns && !showBudgetedColumn && { display: 'none' }),
-        }}
-      >
-        <CellValue<'envelope-budget' | 'tracking-budget', 'group-budget'>
-          binding={budgeted}
-          type="financial"
-        >
-          {({ type, value }) => (
-            <View>
-              <PrivacyFilter>
-                <AutoTextSize
-                  key={value}
-                  as={Text}
-                  minFontSizePx={6}
-                  maxFontSizePx={12}
-                  mode="oneline"
-                  style={amountStyle}
-                >
-                  {format(value, type)}
-                </AutoTextSize>
-              </PrivacyFilter>
-            </View>
-          )}
-        </CellValue>
+    <View style={metricLayoutStyle}>
+      {(show3Columns || showBudgetedColumn) && (
+        <View style={{ gap: spacing.xs }}>
+          <Text style={metricLabelStyle}>
+            <Trans>Budgeted</Trans>
+          </Text>
+          <GroupAmount binding={budget.groupBudgeted(group.id)} />
+        </View>
+      )}
+      {(show3Columns || !showBudgetedColumn) && (
+        <View style={{ gap: spacing.xs }}>
+          <Text style={metricLabelStyle}>
+            <Trans>Spent</Trans>
+          </Text>
+          <GroupAmount binding={budget.groupSumAmount(group.id)} />
+        </View>
+      )}
+      <View style={{ gap: spacing.xs }}>
+        <Text style={metricLabelStyle}>
+          <Trans>Balance</Trans>
+        </Text>
+        <GroupAmount binding={budget.groupBalance(group.id)} />
       </View>
-      <View
-        style={{
-          ...(!show3Columns && showBudgetedColumn && { display: 'none' }),
-        }}
-      >
-        <CellValue<'envelope-budget' | 'tracking-budget', 'group-sum-amount'>
-          binding={spent}
-          type="financial"
-        >
-          {({ type, value }) => (
-            <View>
-              <PrivacyFilter>
-                <AutoTextSize
-                  key={value}
-                  as={Text}
-                  minFontSizePx={6}
-                  maxFontSizePx={12}
-                  mode="oneline"
-                  style={amountStyle}
-                >
-                  {format(value, type)}
-                </AutoTextSize>
-              </PrivacyFilter>
-            </View>
-          )}
-        </CellValue>
-      </View>
-      <CellValue<'envelope-budget' | 'tracking-budget', 'group-leftover'>
-        binding={balance}
-        type="financial"
-      >
-        {({ type, value }) => (
-          <View>
-            <PrivacyFilter>
-              <AutoTextSize
-                key={value}
-                as={Text}
-                minFontSizePx={6}
-                maxFontSizePx={12}
-                mode="oneline"
-                style={amountStyle}
-              >
-                {format(value, type)}
-              </AutoTextSize>
-            </PrivacyFilter>
-          </View>
-        )}
-      </CellValue>
     </View>
+  );
+}
+
+type GroupAmountProps = {
+  binding: Binding<
+    'envelope-budget' | 'tracking-budget',
+    'group-budget' | 'group-sum-amount' | 'group-leftover'
+  >;
+};
+
+function GroupAmount({ binding }: GroupAmountProps) {
+  const format = useFormat();
+
+  return (
+    <CellValue binding={binding} type="financial">
+      {({ type, value }) => (
+        <PrivacyFilter>
+          <AutoTextSize
+            as={Text}
+            minFontSizePx={10}
+            maxFontSizePx={14}
+            mode="oneline"
+            style={{ ...styles.tnum, fontWeight: 620 }}
+          >
+            {format(value, type)}
+          </AutoTextSize>
+        </PrivacyFilter>
+      )}
+    </CellValue>
   );
 }

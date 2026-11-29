@@ -83,8 +83,8 @@ export function Accounts() {
       <View
         style={{
           height: 1,
-          backgroundColor: theme.sidebarItemBackgroundHover,
-          marginTop: 15,
+          backgroundColor: theme.sidebarBorder,
+          margin: '12px 16px 8px',
           flexShrink: 0,
         }}
       />
@@ -94,7 +94,7 @@ export function Accounts() {
           name={t('All accounts')}
           to="/accounts"
           query={bindings.allAccountBalance()}
-          style={{ fontWeight, marginTop: 15 }}
+          style={{ fontWeight }}
           isExactPathMatch
           balanceTestId="sidebar-all-accounts-balance"
         />

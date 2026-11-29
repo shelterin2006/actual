@@ -1,5 +1,9 @@
 import React, { memo, useMemo, useState } from 'react';
+import type { ReactNode } from 'react';
+import { Trans } from 'react-i18next';
 
+import { Button } from '@actual-app/components/button';
+import { SvgAdd } from '@actual-app/components/icons/v0';
 import { styles } from '@actual-app/components/styles';
 import { theme } from '@actual-app/components/theme';
 import { View } from '@actual-app/components/view';
@@ -13,6 +17,12 @@ import type { DragState, OnDropCallback } from '#components/sort';
 import { Row } from '#components/table';
 import { useLocalPref } from '#hooks/useLocalPref';
 
+import {
+  budgetBoardFooter,
+  budgetBoardGrid,
+  budgetBoardGroup,
+} from './budgetCategoryBoardStyles';
+import { BudgetGroupDropTarget } from './BudgetGroupDropTarget';
 import { ExpenseCategory } from './ExpenseCategory';
 import { ExpenseGroup } from './ExpenseGroup';
 import { IncomeCategory } from './IncomeCategory';
@@ -41,6 +51,7 @@ type LocalDragState =
   | null;
 
 type BudgetCategoriesProps = {
+  isBoard?: boolean;
   categoryGroups: CategoryGroupEntity[];
   editingCell: { id: string; cell: string } | null;
   onBudgetAction: (month: string, action: string, arg: unknown) => void;
@@ -62,6 +73,7 @@ type BudgetCategoriesProps = {
 
 export const BudgetCategories = memo<BudgetCategoriesProps>(
   ({
+    isBoard = false,
     categoryGroups,
     editingCell,
     onBudgetAction,
@@ -234,172 +246,236 @@ export const BudgetCategories = memo<BudgetCategoriesProps>(
       }
     }
 
+    function renderItem(item: BudgetItem, idx: number) {
+      let content;
+      switch (item.type) {
+        case 'new-group':
+          content = (
+            <Row
+              style={
+                isBoard
+                  ? { paddingInline: 15 }
+                  : { backgroundColor: theme.budgetHeaderCurrentMonth }
+              }
+            >
+              <SidebarGroup
+                isBoard={isBoard}
+                group={{ id: 'new', name: '' }}
+                collapsed={false}
+                editing
+                onSave={_onSaveGroup}
+                onHideNewGroup={onHideNewGroup}
+                onEdit={onEditName}
+              />
+            </Row>
+          );
+          break;
+        case 'new-category':
+          content = (
+            <Row style={isBoard ? { paddingInline: 15 } : undefined}>
+              <SidebarCategory
+                isBoard={isBoard}
+                innerRef={null}
+                category={{
+                  name: '',
+                  group: newCategoryForGroup!,
+                  is_income:
+                    newCategoryForGroup ===
+                    categoryGroups.find(g => g.is_income)?.id,
+                  id: 'new',
+                }}
+                editing
+                onSave={_onSaveCategory}
+                onHideNewCategory={onHideNewCategory}
+                onEditName={onEditName!}
+              />
+            </Row>
+          );
+          break;
+
+        case 'expense-group':
+          content = (
+            <ExpenseGroup
+              isBoard={isBoard}
+              group={item.value}
+              editingCell={editingCell}
+              collapsed={collapsedGroupIds.includes(item.value.id)}
+              dragState={dragState}
+              onEditName={onEditName}
+              onSave={_onSaveGroup}
+              onDelete={onDeleteGroup}
+              onDragChange={onDragChange}
+              onReorderGroup={onReorderGroup}
+              onReorderCategory={onReorderCategory}
+              onToggleCollapse={onToggleCollapse}
+              onShowNewCategory={onShowNewCategory}
+              onApplyBudgetTemplatesInGroup={onApplyBudgetTemplatesInGroup}
+              onSortCategories={onSortCategories}
+            />
+          );
+          break;
+        case 'expense-category':
+          content = (
+            <ExpenseCategory
+              isBoard={isBoard}
+              cat={item.value}
+              categoryGroup={item.group}
+              editingCell={editingCell}
+              dragState={dragState}
+              onEditName={onEditName}
+              onEditMonth={onEditMonth}
+              onSave={_onSaveCategory}
+              onDelete={onDeleteCategory}
+              onDragChange={onDragChange}
+              onReorder={onReorderCategory}
+              onBudgetAction={onBudgetAction}
+              onShowActivity={onShowActivity}
+            />
+          );
+          break;
+        case 'income-separator':
+          content = (
+            <View
+              style={{
+                height: styles.incomeHeaderHeight,
+                backgroundColor: theme.budgetCurrentMonth,
+              }}
+            >
+              <IncomeHeader onShowNewGroup={onShowNewGroup} />
+            </View>
+          );
+          break;
+        case 'income-group':
+          content = (
+            <IncomeGroup
+              isBoard={isBoard}
+              group={item.value}
+              editingCell={editingCell}
+              collapsed={collapsedGroupIds.includes(item.value.id)}
+              onEditName={onEditName!}
+              onSave={_onSaveGroup}
+              onSortCategories={onSortCategories}
+              onToggleCollapse={onToggleCollapse}
+              onShowNewCategory={onShowNewCategory!}
+            />
+          );
+          break;
+        case 'income-category':
+          content = (
+            <IncomeCategory
+              isBoard={isBoard}
+              cat={item.value}
+              editingCell={editingCell}
+              isLast={idx === items.length - 1}
+              onEditName={onEditName}
+              onEditMonth={onEditMonth}
+              onSave={_onSaveCategory}
+              onDelete={onDeleteCategory}
+              onDragChange={onDragChange}
+              onReorder={onReorderCategory}
+              onBudgetAction={onBudgetAction}
+              onShowActivity={onShowActivity}
+            />
+          );
+          break;
+        default:
+          // @ts-expect-error Error is expected here because "item.type" is "never"
+          throw new Error('Unknown item type: ' + item.type);
+      }
+
+      const pos =
+        idx === 0 ? 'first' : idx === items.length - 1 ? 'last' : null;
+
+      return (
+        <DropHighlightPosContext.Provider
+          key={
+            'value' in item
+              ? item.value.id
+              : item.type === 'income-separator'
+                ? 'separator'
+                : idx
+          }
+          value={pos}
+        >
+          <View
+            style={
+              dragState || isBoard
+                ? {}
+                : {
+                    ':hover': { backgroundColor: theme.budgetCurrentMonth },
+                  }
+            }
+          >
+            {content}
+          </View>
+        </DropHighlightPosContext.Provider>
+      );
+    }
+
+    if (isBoard) {
+      const sections: Array<{
+        key: string;
+        label?: string;
+        contents: ReactNode[];
+        canDropGroup?: boolean;
+      }> = [];
+      for (const [index, item] of items.entries()) {
+        if (item.type === 'income-separator') {
+          continue;
+        }
+        if (item.type === 'expense-group' || item.type === 'income-group') {
+          sections.push({
+            key: item.value.id,
+            label: item.value.name,
+            contents: [],
+            canDropGroup: item.type === 'expense-group',
+          });
+        } else if (item.type === 'new-group') {
+          sections.push({ key: 'new-group', contents: [] });
+        }
+        sections.at(-1)?.contents.push(renderItem(item, index));
+      }
+
+      return (
+        <div className={budgetBoardGrid} data-testid="budget-category-board">
+          {sections.map(({ key, label, contents, canDropGroup }) => (
+            <section key={key} aria-label={label} className={budgetBoardGroup}>
+              {contents}
+              {canDropGroup &&
+                dragState &&
+                !dragState.preview &&
+                dragState.type === 'group' && (
+                  <BudgetGroupDropTarget
+                    groupId={key}
+                    onReorderGroup={onReorderGroup}
+                  />
+                )}
+            </section>
+          ))}
+          {!isAddingGroup && (
+            <div className={budgetBoardFooter}>
+              <Button onPress={onShowNewGroup}>
+                <SvgAdd width={14} height={14} aria-hidden />
+                <Trans>Add group</Trans>
+              </Button>
+            </div>
+          )}
+        </div>
+      );
+    }
+
     return (
       <View
         style={{
           marginBottom: 10,
           backgroundColor: theme.budgetCurrentMonth, // match budget colors, not generic table colors.
           overflow: 'hidden',
-          boxShadow: styles.cardShadow,
-          borderRadius: '0 0 4px 4px',
+          boxShadow: `inset 0 0 0 1px ${theme.tableBorder}`,
+          borderRadius: '0 0 12px 12px',
           flex: 1,
         }}
       >
-        {items.map((item, idx) => {
-          let content;
-          switch (item.type) {
-            case 'new-group':
-              content = (
-                <Row
-                  style={{ backgroundColor: theme.budgetHeaderCurrentMonth }}
-                >
-                  <SidebarGroup
-                    group={{ id: 'new', name: '' }}
-                    collapsed={false}
-                    editing
-                    onSave={_onSaveGroup}
-                    onHideNewGroup={onHideNewGroup}
-                    onEdit={onEditName}
-                  />
-                </Row>
-              );
-              break;
-            case 'new-category':
-              content = (
-                <Row>
-                  <SidebarCategory
-                    innerRef={null}
-                    category={{
-                      name: '',
-                      group: newCategoryForGroup!,
-                      is_income:
-                        newCategoryForGroup ===
-                        categoryGroups.find(g => g.is_income)?.id,
-                      id: 'new',
-                    }}
-                    editing
-                    onSave={_onSaveCategory}
-                    onHideNewCategory={onHideNewCategory}
-                    onEditName={onEditName!}
-                  />
-                </Row>
-              );
-              break;
-
-            case 'expense-group':
-              content = (
-                <ExpenseGroup
-                  group={item.value}
-                  editingCell={editingCell}
-                  collapsed={collapsedGroupIds.includes(item.value.id)}
-                  dragState={dragState}
-                  onEditName={onEditName}
-                  onSave={_onSaveGroup}
-                  onDelete={onDeleteGroup}
-                  onDragChange={onDragChange}
-                  onReorderGroup={onReorderGroup}
-                  onReorderCategory={onReorderCategory}
-                  onToggleCollapse={onToggleCollapse}
-                  onShowNewCategory={onShowNewCategory}
-                  onApplyBudgetTemplatesInGroup={onApplyBudgetTemplatesInGroup}
-                  onSortCategories={onSortCategories}
-                />
-              );
-              break;
-            case 'expense-category':
-              content = (
-                <ExpenseCategory
-                  cat={item.value}
-                  categoryGroup={item.group}
-                  editingCell={editingCell}
-                  dragState={dragState}
-                  onEditName={onEditName}
-                  onEditMonth={onEditMonth}
-                  onSave={_onSaveCategory}
-                  onDelete={onDeleteCategory}
-                  onDragChange={onDragChange}
-                  onReorder={onReorderCategory}
-                  onBudgetAction={onBudgetAction}
-                  onShowActivity={onShowActivity}
-                />
-              );
-              break;
-            case 'income-separator':
-              content = (
-                <View
-                  style={{
-                    height: styles.incomeHeaderHeight,
-                    backgroundColor: theme.budgetCurrentMonth,
-                  }}
-                >
-                  <IncomeHeader onShowNewGroup={onShowNewGroup} />
-                </View>
-              );
-              break;
-            case 'income-group':
-              content = (
-                <IncomeGroup
-                  group={item.value}
-                  editingCell={editingCell}
-                  collapsed={collapsedGroupIds.includes(item.value.id)}
-                  onEditName={onEditName!}
-                  onSave={_onSaveGroup}
-                  onSortCategories={onSortCategories}
-                  onToggleCollapse={onToggleCollapse}
-                  onShowNewCategory={onShowNewCategory!}
-                />
-              );
-              break;
-            case 'income-category':
-              content = (
-                <IncomeCategory
-                  cat={item.value}
-                  editingCell={editingCell}
-                  isLast={idx === items.length - 1}
-                  onEditName={onEditName}
-                  onEditMonth={onEditMonth}
-                  onSave={_onSaveCategory}
-                  onDelete={onDeleteCategory}
-                  onDragChange={onDragChange}
-                  onReorder={onReorderCategory}
-                  onBudgetAction={onBudgetAction}
-                  onShowActivity={onShowActivity}
-                />
-              );
-              break;
-            default:
-              // @ts-expect-error Error is expected here because "item.type" is "never"
-              throw new Error('Unknown item type: ' + item.type);
-          }
-
-          const pos =
-            idx === 0 ? 'first' : idx === items.length - 1 ? 'last' : null;
-
-          return (
-            <DropHighlightPosContext.Provider
-              key={
-                'value' in item
-                  ? item.value.id
-                  : item.type === 'income-separator'
-                    ? 'separator'
-                    : idx
-              }
-              value={pos}
-            >
-              <View
-                style={
-                  dragState
-                    ? {}
-                    : {
-                        ':hover': { backgroundColor: theme.budgetCurrentMonth },
-                      }
-                }
-              >
-                {content}
-              </View>
-            </DropHighlightPosContext.Provider>
-          );
-        })}
+        {items.map(renderItem)}
       </View>
     );
   },

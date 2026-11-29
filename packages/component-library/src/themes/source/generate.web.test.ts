@@ -31,7 +31,7 @@ describe('built-in themes', () => {
 
   it('resolves palette colors, references and raw values', () => {
     expect(lightThemeCss).toContain(
-      '  --color-backgroundPage: var(--palette-navy100);',
+      '  --color-backgroundPage: var(--palette-lavender50);',
     );
     expect(lightThemeCss).toContain(
       '  --color-pageBackground: var(--color-backgroundPage);',
@@ -46,11 +46,11 @@ describe('built-in themes', () => {
 
   it('writes derived accent tokens as plain colors', () => {
     expect(lightThemeCss).toContain(
-      '  --color-accent: var(--palette-purple500);',
+      '  --color-accent: var(--palette-violet500);',
     );
-    expect(lightThemeCss).toContain('  --color-accentHover: #7300c3;');
-    expect(darkThemeCss).toContain('  --color-accentContrast: #ffffff;');
-    expect(darkThemeCss).toContain('  --color-calendarSelectedText: #ffffff;');
+    expect(lightThemeCss).toContain('  --color-accentHover: #564494;');
+    expect(darkThemeCss).toContain('  --color-accentContrast: #000000;');
+    expect(darkThemeCss).toContain('  --color-calendarSelectedText: #000000;');
     expect(lightThemeCss).toContain(
       '  --color-buttonPrimaryBackground: var(--color-accent);',
     );

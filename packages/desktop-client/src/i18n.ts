@@ -85,6 +85,8 @@ export const setI18NextLanguage = (language: string | null) => {
     resolved = 'en';
   }
 
+  document.documentElement.lang = resolved;
+
   if (resolved === i18n.language) {
     return; // language is already set
   }

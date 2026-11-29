@@ -12,7 +12,8 @@ import { Navigate, useLocation, useParams } from 'react-router';
 
 import { styles } from '@actual-app/components/styles';
 import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
+import { spacing } from '@actual-app/components/tokens';
+import { View, viewStyles } from '@actual-app/components/view';
 import { listen, send } from '@actual-app/core/platform/client/connection';
 import * as undo from '@actual-app/core/platform/client/undo';
 import type { UndoState } from '@actual-app/core/server/undo';
@@ -35,6 +36,7 @@ import type {
   TransactionEntity,
   TransactionFilterEntity,
 } from '@actual-app/core/types/models';
+import { css, cx } from '@emotion/css';
 import { debounce, isEqual } from 'es-toolkit/compat';
 import { t } from 'i18next';
 import { v4 as uuidv4 } from 'uuid';
@@ -1945,7 +1947,12 @@ class AccountInternal extends PureComponent<
             registerDispatch={dispatch => (this.dispatchSelected = dispatch)}
             selectAllFilter={selectAllFilter}
           >
-            <View style={styles.page}>
+            <main
+              className={cx(
+                viewStyles,
+                css({ ...styles.page, paddingBottom: spacing.md }),
+              )}
+            >
               <AccountHeader
                 tableRef={this.table}
                 isNameEditable={isNameEditable ?? false}
@@ -2005,7 +2012,16 @@ class AccountInternal extends PureComponent<
                 onMergeTransactions={this.onMergeTransactions}
               />
 
-              <View style={{ flex: 1 }}>
+              <View
+                style={{
+                  flex: 1,
+                  marginInline: 20,
+                  border: `1px solid ${theme.tableBorder}`,
+                  borderRadius: 12,
+                  backgroundColor: theme.tableBackground,
+                  overflow: 'hidden',
+                }}
+              >
                 <TransactionList
                   headerContent={undefined}
                   // @ts-expect-error - fix me
@@ -2086,7 +2102,7 @@ class AccountInternal extends PureComponent<
                   onApplyFilter={this.onApplyFilter}
                 />
               </View>
-            </View>
+            </main>
           </SelectedProviderWithItems>
         )}
       </AllTransactions>

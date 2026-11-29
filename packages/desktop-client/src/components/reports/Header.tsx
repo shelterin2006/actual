@@ -9,6 +9,7 @@ import type {
 } from '@actual-app/components/date-range-picker';
 import { useResponsive } from '@actual-app/components/hooks/useResponsive';
 import { SpaceBetween } from '@actual-app/components/space-between';
+import { spacing } from '@actual-app/components/tokens';
 import { View } from '@actual-app/components/view';
 import * as monthUtils from '@actual-app/core/shared/months';
 import type {
@@ -23,6 +24,7 @@ import { getFirstDayOfWeek } from '#components/select/getFirstDayOfWeek';
 import { useDateFormat } from '#hooks/useDateFormat';
 import { useLanguage } from '#hooks/useLocale';
 
+import { reportPageInset, reportSurfaceStyle } from './constants';
 import { buildDateRangePresets } from './dateRangePresets';
 import { calculateTimeRange } from './reportRanges';
 
@@ -116,18 +118,23 @@ export function Header({
   return (
     <View
       style={{
-        padding: 20,
-        paddingTop: 15,
+        ...reportSurfaceStyle,
+        ...reportPageInset,
+        marginBlock: spacing.md,
+        padding: isNarrowWidth ? spacing.sm : spacing.md,
         flexShrink: 0,
       }}
     >
       <View
         style={{
-          display: 'grid',
-          alignItems: isNarrowWidth ? 'flex-start' : 'center',
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: spacing.sm,
         }}
       >
-        <SpaceBetween gap={isNarrowWidth ? 5 : undefined}>
+        <SpaceBetween gap={spacing.sm}>
           {mode && !hideModeToggle && (
             <Button
               variant={mode === 'static' ? 'normal' : 'primary'}
@@ -196,21 +203,14 @@ export function Header({
         </SpaceBetween>
 
         {children && (
-          <SpaceBetween
-            gap={isNarrowWidth ? 5 : undefined}
-            style={{
-              gridColumn: 2,
-              justifySelf: 'flex-end',
-              alignSelf: 'flex-start',
-            }}
-          >
+          <SpaceBetween gap={spacing.sm} style={{ marginInlineStart: 'auto' }}>
             {children}
           </SpaceBetween>
         )}
       </View>
 
       {filters && filters.length > 0 && (
-        <View style={{ marginTop: 5 }}>
+        <View style={{ marginTop: spacing.sm }}>
           <AppliedFilters
             conditions={filters}
             onUpdate={onUpdateFilter}

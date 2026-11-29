@@ -3,6 +3,7 @@ import { DropIndicator, GridList, useDragAndDrop } from 'react-aria-components';
 import { useTranslation } from 'react-i18next';
 
 import { theme } from '@actual-app/components/theme';
+import { spacing } from '@actual-app/components/tokens';
 import type {
   CategoryEntity,
   CategoryGroupEntity,
@@ -78,7 +79,6 @@ export function ExpenseGroupList({
       return (
         <ExpenseGroupHeader
           categoryGroup={group}
-          month={month}
           showBudgetedColumn={showBudgetedColumn}
           show3Columns={show3Columns}
           onEditCategoryGroup={() => {}}
@@ -135,6 +135,7 @@ export function ExpenseGroupList({
   return (
     <GridList
       aria-label={t('Expense category groups')}
+      style={{ display: 'grid', gap: spacing.md }}
       items={categoryGroups}
       dependencies={[
         month,

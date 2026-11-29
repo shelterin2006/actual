@@ -3,17 +3,22 @@ import type { ComponentProps } from 'react';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { useHotkeys } from 'react-hotkeys-hook';
+import { useTranslation } from 'react-i18next';
 
+import { spacing } from '@actual-app/components/tokens';
 import { View } from '@actual-app/components/view';
 import * as monthUtils from '@actual-app/core/shared/months';
 
 import { FeatureErrorFallback } from '#components/FeatureErrorFallback';
+import { PageHeader } from '#components/Page';
 import { useFeatureFlag } from '#hooks/useFeatureFlag';
 import { useGlobalPref } from '#hooks/useGlobalPref';
 
 import { useBudgetMonthCount } from './BudgetMonthCountContext';
+import { BudgetMonthNavigation } from './BudgetMonthNavigation';
 import { BudgetPageHeader } from './BudgetPageHeader';
 import { BudgetTable } from './BudgetTable';
+import { MonthCountSelector } from './MonthCountSelector';
 import { clampMonth } from './MonthsContext';
 
 function getNumPossibleMonths(width: number, categoryWidth: number) {
@@ -51,6 +56,7 @@ const DynamicBudgetTable = ({
   onBudgetAction,
   ...props
 }: DynamicBudgetTableProps) => {
+  const { t } = useTranslation();
   const { setDisplayMax } = useBudgetMonthCount();
   const [categoryExpandedStatePref] = useGlobalPref('categoryExpandedState');
   const isGoalTemplatesEnabled = useFeatureFlag('goalTemplatesEnabled');
@@ -61,7 +67,11 @@ const DynamicBudgetTable = ({
     200 + 100 * categoryExpandedState,
   );
   const numMonths = Math.min(numPossible, maxMonths);
-  const maxWidth = 200 + 100 * categoryExpandedState + 500 * numMonths;
+  const isBoard = numMonths === 1;
+  const maxWidth = Math.max(
+    isBoard ? 1320 : 960,
+    200 + 100 * categoryExpandedState + 500 * numMonths,
+  );
 
   // Every displayed column must stay inside the bounds, so the first
   // column can go no later than `numMonths - 1` months before the end.
@@ -161,17 +171,52 @@ const DynamicBudgetTable = ({
         width,
         height,
         alignItems: 'center',
+        boxSizing: 'border-box',
+        paddingInline: isBoard ? 'clamp(4px, 2vw, 24px)' : 0,
         opacity: width <= 0 || height <= 0 ? 0 : 1,
       }}
     >
-      <View style={{ width: '100%', maxWidth }}>
+      <View style={{ width: '100%', maxWidth, minHeight: 0 }}>
         <ErrorBoundary FallbackComponent={FeatureErrorFallback}>
-          <BudgetPageHeader
-            startMonth={prewarmStartMonth}
-            numMonths={numMonths}
-            monthBounds={monthBounds}
-            onMonthSelect={_onMonthSelect}
-          />
+          <View
+            style={{
+              flexDirection: 'row',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '8px 16px',
+              marginInline: isBoard ? 0 : 5,
+              marginBottom: spacing.md,
+              flexShrink: 0,
+            }}
+          >
+            <PageHeader title={t('Budget')} style={{ marginInline: 0 }} />
+            <View
+              style={{
+                flexDirection: 'row',
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                gap: 8,
+              }}
+            >
+              {isBoard && (
+                <BudgetMonthNavigation
+                  month={getValidMonth(startMonth)}
+                  monthBounds={monthBounds}
+                  onMonthSelect={_onMonthSelect}
+                />
+              )}
+              <MonthCountSelector />
+            </View>
+          </View>
+          {!isBoard && (
+            <BudgetPageHeader
+              startMonth={prewarmStartMonth}
+              numMonths={numMonths}
+              monthBounds={monthBounds}
+              onMonthSelect={_onMonthSelect}
+            />
+          )}
           <BudgetTable
             type={type}
             prewarmStartMonth={prewarmStartMonth}

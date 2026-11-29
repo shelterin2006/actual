@@ -2025,7 +2025,7 @@ describe('buildCustomThemeCss', () => {
       /@media \(prefers-color-scheme: light\) \{ :root \{\n {2}--color-accentHover: /,
     );
     expect(result).toMatch(
-      /@media \(prefers-color-scheme: dark\) \{ :root \{\n {2}--color-accentContrast: #000000;/,
+      /@media \(prefers-color-scheme: dark\) \{ :root \{\n {2}--color-accentHover: /,
     );
   });
 

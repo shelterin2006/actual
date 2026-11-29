@@ -114,26 +114,26 @@ export function useDroppable<T extends { id: string }>({
   const onLongHoverRef = useRef(onLongHover);
   const [dropPos, setDropPos] = useState<DropPosition | null>(null);
 
+  function getDropPosition(offset: { y: number } | null): DropPosition | null {
+    if (!ref.current || !offset) return null;
+    const { top, height } = ref.current.getBoundingClientRect();
+    return offset.y < top + height / 2 ? 'top' : 'bottom';
+  }
+
   const [{ isOver }, dropRef] = useDrop<
     { item: T },
     unknown,
     { isOver: boolean }
   >({
     accept: types,
-    drop({ item }) {
-      void onDrop(item.id, dropPos, id);
+    drop({ item }, monitor) {
+      // The drop can arrive before React renders the latest hover position.
+      const position = getDropPosition(monitor.getClientOffset());
+      void onDrop(item.id, position ?? dropPos, id);
     },
     hover(_, monitor) {
-      if (!ref.current) return;
-      const hoverBoundingRect = ref.current.getBoundingClientRect();
-      const hoverMiddleY =
-        (hoverBoundingRect.bottom - hoverBoundingRect.top) / 2;
-      const clientOffset = monitor.getClientOffset();
-      if (!clientOffset) return;
-      const hoverClientY = clientOffset.y - hoverBoundingRect.top;
-      const pos: DropPosition = hoverClientY < hoverMiddleY ? 'top' : 'bottom';
-
-      setDropPos(pos);
+      const position = getDropPosition(monitor.getClientOffset());
+      if (position != null) setDropPos(position);
     },
     collect(monitor) {
       return { isOver: monitor.isOver() };

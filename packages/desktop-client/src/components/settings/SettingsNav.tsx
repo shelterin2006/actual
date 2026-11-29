@@ -4,7 +4,7 @@ import { useResponsive } from '@actual-app/components/hooks/useResponsive';
 import { SvgCog, SvgPylon } from '@actual-app/components/icons/v1';
 import { SvgSettingsSliderAlternate } from '@actual-app/components/icons/v2';
 import { theme } from '@actual-app/components/theme';
-import { spacing } from '@actual-app/components/tokens';
+import { radius, spacing } from '@actual-app/components/tokens';
 import { View } from '@actual-app/components/view';
 
 import {
@@ -37,16 +37,16 @@ export function SettingsNav() {
     <View
       role="navigation"
       aria-label={t('Settings')}
-      style={
-        isNarrowWidth
-          ? {
-              flexShrink: 0,
-              backgroundColor: theme.settingsCardBackground,
-              border: `1px solid ${theme.settingsCardBorder}`,
-              borderRadius: 6,
-            }
-          : { width: 180, flexShrink: 0, gap: spacing.xxs }
-      }
+      style={{
+        alignSelf: 'flex-start',
+        width: isNarrowWidth ? '100%' : 'clamp(134px, 17vw, 204px)',
+        flexShrink: 0,
+        gap: spacing.xs,
+        padding: spacing.sm,
+        backgroundColor: theme.settingsCardBackground,
+        border: `1px solid ${theme.settingsCardBorder}`,
+        borderRadius: radius.sheet,
+      }}
     >
       <SettingsNavLink
         title={t('General')}

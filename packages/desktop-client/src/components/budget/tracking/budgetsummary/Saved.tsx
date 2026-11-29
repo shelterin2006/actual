@@ -20,8 +20,9 @@ import { trackingBudget } from '#spreadsheet/bindings';
 type SavedProps = {
   projected: boolean;
   style?: CSSProperties;
+  amountStyle?: CSSProperties;
 };
-export function Saved({ projected, style }: SavedProps) {
+export function Saved({ projected, style, amountStyle }: SavedProps) {
   const { t } = useTranslation();
   const budgetedSaved =
     useTrackingSheetValue(trackingBudget.totalBudgetedSaved) || 0;
@@ -78,6 +79,7 @@ export function Saved({ projected, style }: SavedProps) {
               : isNegative
                 ? theme.budgetNumberNegative
                 : theme.templateNumberFunded,
+            ...amountStyle,
           })}
         >
           <PrivacyFilter>

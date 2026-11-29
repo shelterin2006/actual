@@ -8,8 +8,8 @@ import { SvgCheveronRight } from '@actual-app/components/icons/v1';
 import { styles } from '@actual-app/components/styles';
 import { Text } from '@actual-app/components/text';
 import { theme } from '@actual-app/components/theme';
+import { spacing } from '@actual-app/components/tokens';
 import { View } from '@actual-app/components/view';
-import * as monthUtils from '@actual-app/core/shared/months';
 import type { CategoryEntity } from '@actual-app/core/types/models';
 
 import { useNavigate } from '#hooks/useNavigate';
@@ -28,17 +28,13 @@ type IncomeCategoryNameProps = {
 };
 
 function IncomeCategoryName({ category, onEdit }: IncomeCategoryNameProps) {
-  const sidebarColumnWidth = getColumnWidth({
-    isSidebar: true,
-    offset: -10,
-  });
   return (
     <View
       style={{
         flex: 1,
         justifyContent: 'center',
         alignItems: 'flex-start',
-        width: sidebarColumnWidth,
+        minWidth: 0,
       }}
     >
       {/* Hidden drag button */}
@@ -55,7 +51,8 @@ function IncomeCategoryName({ category, onEdit }: IncomeCategoryNameProps) {
       <Button
         variant="bare"
         style={{
-          maxWidth: sidebarColumnWidth,
+          maxWidth: '100%',
+          paddingInline: 0,
         }}
         onPress={() => onEdit?.(category.id)}
       >
@@ -69,9 +66,9 @@ function IncomeCategoryName({ category, onEdit }: IncomeCategoryNameProps) {
           <Text
             style={{
               ...styles.lineClamp(2),
-              width: sidebarColumnWidth,
-              textAlign: 'left',
-              ...styles.smallText,
+              textAlign: 'start',
+              fontSize: 14,
+              fontWeight: 550,
             }}
             data-testid="category-name"
           >
@@ -246,18 +243,13 @@ export function IncomeCategoryListItem({
     >
       <View
         style={{
-          height: ROW_HEIGHT,
-          borderColor: theme.tableBorder,
+          minHeight: ROW_HEIGHT,
+          borderTop: `1px solid ${theme.border}`,
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'space-between',
-          paddingLeft: 5,
-          paddingRight: 5,
-          borderBottomWidth: 1,
-          opacity: category.hidden ? 0.5 : undefined,
-          backgroundColor: monthUtils.isCurrentMonth(month)
-            ? theme.budgetCurrentMonth
-            : theme.budgetOtherMonth,
+          paddingInline: spacing.md,
+          opacity: category.hidden ? 0.6 : undefined,
         }}
       >
         <IncomeCategoryName category={category} onEdit={onEdit} />

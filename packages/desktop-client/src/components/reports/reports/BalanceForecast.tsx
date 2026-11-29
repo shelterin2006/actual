@@ -37,6 +37,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { FinancialText } from '#components/FinancialText';
 import { Page, PageHeader } from '#components/Page';
 import { PrivacyFilter } from '#components/PrivacyFilter';
+import { reportPanelStyle } from '#components/reports/constants';
 import { Container } from '#components/reports/Container';
 import { getCustomTick } from '#components/reports/getCustomTick';
 import { computePadding } from '#components/reports/graphs/util/computePadding';
@@ -561,7 +562,7 @@ function BalanceForecastInner({ widget }: BalanceForecastInnerProps) {
 
       <View
         style={{
-          backgroundColor: theme.tableBackground,
+          ...reportPanelStyle,
           padding: 20,
           paddingTop: 0,
           flex: activeSeries ? 1 : '1 0 auto',

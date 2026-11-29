@@ -3,7 +3,7 @@ import type { ComponentType, SVGProps } from 'react';
 import { styles } from '@actual-app/components/styles';
 import { Text } from '@actual-app/components/text';
 import { theme } from '@actual-app/components/theme';
-import { radius, spacing } from '@actual-app/components/tokens';
+import { spacing } from '@actual-app/components/tokens';
 import { View } from '@actual-app/components/view';
 
 import { Link } from '#components/common/Link';
@@ -27,9 +27,10 @@ export function NavRow({ title, Icon, to }: NavRowProps) {
           flexDirection: 'row',
           alignItems: 'center',
           gap: spacing.sm,
-          padding: spacing.sm,
-          borderRadius: radius.sm,
-          marginBottom: 1,
+          minHeight: 36,
+          padding: `${spacing.sm}px ${spacing.md}px`,
+          borderRadius: 8,
+          marginBottom: 2,
           fontSize: 13,
           fontWeight: 500,
           textDecoration: 'none',

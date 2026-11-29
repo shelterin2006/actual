@@ -19,7 +19,10 @@ export class BudgetPage {
     this.budgetTable = page.getByTestId('budget-table');
     this.budgetTableTotals = this.budgetTable.getByTestId('budget-totals');
     this.selectedMonthButton = page.getByTestId('selected-budget-month');
-    this.nextMonthButton = page.getByTitle('Next month');
+    this.nextMonthButton = page.getByRole('button', {
+      name: 'Next month',
+      exact: true,
+    });
     this.budgetTableScrollContainer = page.getByTestId(
       'budget-table-scroll-container',
     );
@@ -141,23 +144,6 @@ export class BudgetPage {
       currentMonth,
       errorMessage: 'Failed to navigate to the next month.',
     });
-  }
-
-  /**
-   * The month picker strikes out the months outside the budget range, and
-   * "Next month" is ignored while the following month is one of them.
-   */
-  async expectNextMonthInRange(isInRange: boolean) {
-    const nextMonth = expect(
-      this.selectedMonthButton.last().locator('xpath=following-sibling::*[1]'),
-      `Expected the next month to be ${isInRange ? 'inside' : 'outside'} the budget range.`,
-    );
-
-    if (isInRange) {
-      await nextMonth.not.toHaveCSS('text-decoration-line', 'line-through');
-    } else {
-      await nextMonth.toHaveCSS('text-decoration-line', 'line-through');
-    }
   }
 
   async getBalanceForRow(idx: number) {

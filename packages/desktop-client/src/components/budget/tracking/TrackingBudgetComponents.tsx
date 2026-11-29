@@ -1,6 +1,6 @@
 // @ts-strict-ignore
 import React, { memo, useRef, useState } from 'react';
-import type { ComponentProps, CSSProperties } from 'react';
+import type { ComponentProps, CSSProperties, KeyboardEvent } from 'react';
 import { Trans } from 'react-i18next';
 
 import { Button } from '@actual-app/components/button';
@@ -69,7 +69,11 @@ const cellStyle: CSSProperties = {
   fontWeight: 600,
 };
 
-export const BudgetTotalsMonth = memo(function BudgetTotalsMonth() {
+export const BudgetTotalsMonth = memo(function BudgetTotalsMonth({
+  isBoard = false,
+}: {
+  isBoard?: boolean;
+}) {
   return (
     <View
       style={{
@@ -78,10 +82,22 @@ export const BudgetTotalsMonth = memo(function BudgetTotalsMonth() {
         marginRight: styles.monthRightPadding,
         paddingTop: 10,
         paddingBottom: 10,
+        ...(isBoard && {
+          flex: '0 1 auto',
+          margin: 0,
+          padding: 0,
+          flexWrap: 'wrap',
+          gap: '8px 22px',
+          backgroundColor: 'transparent',
+        }),
       }}
     >
-      <View style={headerLabelStyle}>
-        <Text style={{ color: theme.tableHeaderText }}>
+      <View style={isBoard ? { minWidth: 68, gap: 2 } : headerLabelStyle}>
+        <Text
+          style={{
+            color: isBoard ? theme.pageTextLight : theme.tableHeaderText,
+          }}
+        >
           <Trans>Budgeted</Trans>
         </Text>
         <TrackingCellValue
@@ -91,16 +107,24 @@ export const BudgetTotalsMonth = memo(function BudgetTotalsMonth() {
           {props => <CellValueText {...props} style={cellStyle} />}
         </TrackingCellValue>
       </View>
-      <View style={headerLabelStyle}>
-        <Text style={{ color: theme.tableHeaderText }}>
+      <View style={isBoard ? { minWidth: 68, gap: 2 } : headerLabelStyle}>
+        <Text
+          style={{
+            color: isBoard ? theme.pageTextLight : theme.tableHeaderText,
+          }}
+        >
           <Trans>Spent</Trans>
         </Text>
         <TrackingCellValue binding={trackingBudget.totalSpent} type="financial">
           {props => <CellValueText {...props} style={cellStyle} />}
         </TrackingCellValue>
       </View>
-      <View style={headerLabelStyle}>
-        <Text style={{ color: theme.tableHeaderText }}>
+      <View style={isBoard ? { minWidth: 68, gap: 2 } : headerLabelStyle}>
+        <Text
+          style={{
+            color: isBoard ? theme.pageTextLight : theme.tableHeaderText,
+          }}
+        >
           <Trans>Balance</Trans>
         </Text>
         <TrackingCellValue
@@ -194,6 +218,7 @@ export const GroupMonth = memo(function GroupMonth({
 });
 
 export const CategoryMonth = memo(function CategoryMonth({
+  isBoard = false,
   month,
   category,
   editing,
@@ -272,8 +297,8 @@ export const CategoryMonth = memo(function CategoryMonth({
                 paddingLeft: 3,
                 alignItems: 'center',
                 justifyContent: 'center',
-                borderTopWidth: 1,
-                borderBottomWidth: 1,
+                borderTopWidth: isBoard ? 0 : 1,
+                borderBottomWidth: isBoard ? 0 : 1,
                 borderColor: theme.tableBorder,
               }}
             >
@@ -290,8 +315,8 @@ export const CategoryMonth = memo(function CategoryMonth({
                 paddingLeft: 3,
                 alignItems: 'center',
                 justifyContent: 'center',
-                borderTopWidth: 1,
-                borderBottomWidth: 1,
+                borderTopWidth: isBoard ? 0 : 1,
+                borderBottomWidth: isBoard ? 0 : 1,
                 borderColor: theme.tableBorder,
               }}
             >
@@ -367,6 +392,20 @@ export const CategoryMonth = memo(function CategoryMonth({
         )}
         <TrackingSheetCell
           name="budget"
+          {...(isBoard &&
+            !editing && {
+              role: 'button',
+              tabIndex: 0,
+              'aria-label': t('Edit budgeted amount for {{category}}', {
+                category: category.name,
+              }),
+              onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault();
+                  onEdit(category.id, month);
+                }
+              },
+            })}
           exposed={editing}
           focused={editing}
           width="flex"
@@ -409,6 +448,21 @@ export const CategoryMonth = memo(function CategoryMonth({
       <Field name="spent" width="flex" style={{ textAlign: 'right' }}>
         <View
           data-testid="category-month-spent"
+          {...(isBoard && {
+            tabIndex: 0,
+            'aria-label': t('View activity for {{category}}', {
+              category: category.name,
+            }),
+            onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => {
+              if (
+                event.target === event.currentTarget &&
+                (event.key === 'Enter' || event.key === ' ')
+              ) {
+                event.preventDefault();
+                onShowActivity(category.id, month);
+              }
+            },
+          })}
           onClick={() => onShowActivity(category.id, month)}
           style={{
             flexDirection: 'row',

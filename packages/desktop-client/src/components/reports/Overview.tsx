@@ -9,10 +9,14 @@ import { useLocation } from 'react-router';
 
 import { Button } from '@actual-app/components/button';
 import { useResponsive } from '@actual-app/components/hooks/useResponsive';
-import { SvgDotsHorizontalTriple } from '@actual-app/components/icons/v1';
+import {
+  SvgAdd,
+  SvgDotsHorizontalTriple,
+} from '@actual-app/components/icons/v1';
 import { Menu } from '@actual-app/components/menu';
 import { Popover } from '@actual-app/components/popover';
 import { theme } from '@actual-app/components/theme';
+import { radius, spacing } from '@actual-app/components/tokens';
 import { View } from '@actual-app/components/view';
 import type {
   CustomReportWidget,
@@ -496,8 +500,8 @@ export function Overview({ dashboard }: OverviewProps) {
             />
             <View
               style={{
-                padding: '5px',
-                borderBottom: '1px solid ' + theme.pillBorder,
+                padding: spacing.sm,
+                borderBottom: `1px solid ${theme.tableBorder}`,
                 backgroundColor: theme.mobilePageBackground,
               }}
             >
@@ -511,8 +515,12 @@ export function Overview({ dashboard }: OverviewProps) {
           <View
             style={{
               flexDirection: 'row',
+              flexWrap: 'wrap',
               justifyContent: 'space-between',
-              marginRight: 15,
+              gap: spacing.lg,
+              padding: `${spacing.lg}px 0`,
+              marginInline: spacing.xl,
+              borderBottom: `1px solid ${theme.tableBorder}`,
               alignItems: 'center',
             }}
           >
@@ -521,9 +529,10 @@ export function Overview({ dashboard }: OverviewProps) {
             <View
               style={{
                 flexDirection: 'row',
-                justifyContent: 'space-between',
-                gap: 5,
-                alignItems: 'stretch',
+                flexWrap: 'wrap',
+                gap: spacing.sm,
+                alignItems: 'center',
+                maxWidth: '100%',
               }}
             >
               {currentBreakpoint === 'desktop' && (
@@ -534,18 +543,14 @@ export function Overview({ dashboard }: OverviewProps) {
                     currentDashboard={dashboard}
                   />
 
-                  <View
-                    style={{
-                      height: 'auto',
-                      borderLeft: `1.5px solid ${theme.pillBorderDark}`,
-                      borderRadius: 0.75,
-                      marginLeft: 7,
-                      marginRight: 7,
-                    }}
-                  />
-
                   <DialogTrigger>
-                    <Button variant="primary" isDisabled={isImporting}>
+                    <Button
+                      variant="primary"
+                      size="large"
+                      isDisabled={isImporting}
+                      style={{ gap: spacing.xs }}
+                    >
+                      <SvgAdd aria-hidden width={13} height={13} />
                       <Trans>Add new widget</Trans>
                     </Button>
 
@@ -674,6 +679,7 @@ export function Overview({ dashboard }: OverviewProps) {
                   {/* The Editing Button */}
                   {isEditing ? (
                     <Button
+                      size="large"
                       isDisabled={isImporting}
                       onPress={() => setIsEditing(false)}
                     >
@@ -681,6 +687,7 @@ export function Overview({ dashboard }: OverviewProps) {
                     </Button>
                   ) : (
                     <Button
+                      size="large"
                       isDisabled={isImporting}
                       onPress={() => setIsEditing(true)}
                     >
@@ -690,7 +697,12 @@ export function Overview({ dashboard }: OverviewProps) {
 
                   {/* The Menu */}
                   <DialogTrigger>
-                    <Button variant="bare" aria-label={t('Menu')}>
+                    <Button
+                      variant="bare"
+                      size="large"
+                      aria-label={t('Menu')}
+                      style={{ borderRadius: radius.pill }}
+                    >
                       <SvgDotsHorizontalTriple
                         width={15}
                         height={15}
@@ -756,7 +768,7 @@ export function Overview({ dashboard }: OverviewProps) {
           </View>
         )
       }
-      padding={10}
+      padding={isNarrowWidth ? spacing.md : spacing.xl}
     >
       {isImporting ? (
         <LoadingIndicator message={t('Import is running...')} />
@@ -765,7 +777,11 @@ export function Overview({ dashboard }: OverviewProps) {
           <View
             data-testid="reports-overview"
             innerRef={containerRef}
-            style={{ userSelect: 'none', paddingBottom: MOBILE_NAV_HEIGHT }}
+            style={{
+              userSelect: 'none',
+              paddingTop: isNarrowWidth ? spacing.md : spacing.xl,
+              paddingBottom: isNarrowWidth ? MOBILE_NAV_HEIGHT : spacing.xl,
+            }}
           >
             {isMounted && (
               <ReactGridLayout
@@ -774,6 +790,8 @@ export function Overview({ dashboard }: OverviewProps) {
                 gridConfig={{
                   cols: currentBreakpoint === 'desktop' ? 12 : 1,
                   rowHeight: 100,
+                  margin: [spacing.md, spacing.lg],
+                  containerPadding: [0, 0],
                 }}
                 dragConfig={{
                   enabled: currentBreakpoint === 'desktop' && isEditing,

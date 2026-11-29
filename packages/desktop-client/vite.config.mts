@@ -22,6 +22,9 @@ import type { Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const lootCoreRoot = path.resolve(__dirname, '../loot-core');
+const lootCoreDevOutDir = path.resolve(lootCoreRoot, 'lib-dist/browser-dev');
+
 // Compile every workspace package that ships React components. Workspace
 // imports resolve to their real paths under packages/<name>/src, so any
 // current or future package flowing through this build is picked up
@@ -35,8 +38,8 @@ const addWatchers = (): Plugin => ({
   configureServer(server) {
     server.watcher
       .add([
-        path.resolve('../loot-core/lib-dist/electron/*.js'),
-        path.resolve('../loot-core/lib-dist/browser/*.js'),
+        path.resolve(lootCoreRoot, 'lib-dist/electron/*.js'),
+        path.resolve(lootCoreDevOutDir, '*.js'),
       ])
       .on('all', function () {
         for (const wsc of server.ws.clients) {
@@ -85,7 +88,6 @@ const injectShims = (): Plugin[] => {
 
 // https://vitejs.dev/config/
 
-const lootCoreRoot = path.resolve(__dirname, '../loot-core');
 const lootCoreOutDir = path.resolve(lootCoreRoot, 'lib-dist/browser');
 const lootCoreConfig = path.resolve(lootCoreRoot, 'vite.config.mts');
 const publicDir = path.resolve(__dirname, 'public');
@@ -210,8 +212,8 @@ const lootCoreBackend = (): Plugin => ({
 
     server.middlewares.use('/kcab', (req, res, next) => {
       const url = new URL(req.url ?? '/', 'http://localhost');
-      const filePath = path.join(lootCoreOutDir, url.pathname);
-      if (!filePath.startsWith(lootCoreOutDir + path.sep)) return next();
+      const filePath = path.join(lootCoreDevOutDir, url.pathname);
+      if (!filePath.startsWith(lootCoreDevOutDir + path.sep)) return next();
       const stream = createReadStream(filePath);
       stream
         .on('open', () => {

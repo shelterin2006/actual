@@ -147,10 +147,11 @@ export function Title({ text }: TitleProps) {
   return (
     <h1
       style={{
-        fontSize: 40,
+        fontSize: 'clamp(27px, 5vw, 36px)',
         fontWeight: 700,
-        color: theme.pageTextPositive,
-        marginBottom: 20,
+        letterSpacing: '-0.03em',
+        color: theme.pageText,
+        margin: '0 0 16px',
       }}
     >
       {text}

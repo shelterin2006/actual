@@ -8,7 +8,7 @@ const DEFAULT_FEATURE_FLAG_STATE: Record<FeatureFlag, boolean> = {
   goalTemplatesUIEnabled: false,
   actionTemplating: false,
   formulaMode: false,
-  currency: false,
+  currency: true,
   balanceForecastReport: false,
   customThemes: false,
   budgetAnalysisReport: false,

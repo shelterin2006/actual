@@ -1,3 +1,84 @@
+# Actual Budget · Bản fork giao diện mới
+
+Đây là bản fork của [Actual Budget](https://github.com/actualbudget/actual) với giao diện hiện đại, dễ nhìn trên máy tính và điện thoại. Bản fork có trang chào mới, bố cục ngân sách theo nhóm thẻ, bảng màu sáng và tối, tiếng Việt và định dạng tiền đồng (VND).
+
+## Chạy bản fork trên máy
+
+Dùng phiên bản Node trong [`.nvmrc`](.nvmrc) và Yarn trong [`package.json`](package.json). Chạy các lệnh sau ở thư mục gốc của repo.
+
+```sh
+yarn install --immutable
+yarn start
+```
+
+Mở [http://localhost:3001](http://localhost:3001). Trong **Settings → General**, chọn **Tiếng Việt** ở mục ngôn ngữ và **VND – Đồng Việt Nam** ở mục tiền tệ.
+
+Dùng `yarn build:browser --skip-translations` để tạo bản production với gói tiếng Việt đi kèm trong repo.
+
+## Chạy bản fork bằng Docker Compose
+
+[compose.fork.yml](compose.fork.yml) build ứng dụng và máy chủ đồng bộ từ mã của fork. Thư mục `actual-data/` nằm cạnh file Compose và được gắn vào `/data` trong container. Git và Docker build đều bỏ qua thư mục này.
+
+Trên máy đã có Docker và Compose, tải repo rồi chạy:
+
+```sh
+git clone --branch fork-ui https://github.com/shelterin2006/actual.git
+cd actual
+mkdir -p actual-data
+docker compose -f compose.fork.yml up -d --build --wait
+```
+
+Mở [http://localhost:5006](http://localhost:5006) để thiết lập mật khẩu. Nếu đang có ngân sách dùng local ở cổng 3001, hãy xuất file ngân sách ở đó rồi nhập vào máy chủ mới. Cấu hình mặc định chỉ mở cổng trên máy chạy Docker.
+
+Để truy cập từ thiết bị khác, cấu hình HTTPS theo [hướng dẫn của Actual](https://actualbudget.org/docs/config/https/).
+
+Khi nâng cấp, chạy các lệnh sau trong cùng thư mục repo. Bản mới được build trước để máy chủ cũ tiếp tục chạy trong lúc chờ. Sau đó dừng máy chủ, sao lưu dữ liệu và khởi động bản mới với cùng thư mục `actual-data/`.
+
+```sh
+git pull --ff-only origin fork-ui &&
+  docker compose -f compose.fork.yml build &&
+  mkdir -p actual-backups &&
+  docker compose -f compose.fork.yml stop &&
+  tar -czf "actual-backups/actual-data-$(date +%Y%m%d-%H%M%S).tar.gz" actual-data &&
+  docker compose -f compose.fork.yml up -d --no-build --wait
+```
+
+Nếu bước sao lưu lỗi, có thể chạy lại container cũ bằng `docker compose -f compose.fork.yml start` trước khi thử lại.
+
+## Cập nhật từ upstream
+
+Nếu checkout mới chỉ có remote `origin`, thêm upstream một lần với `git remote add upstream https://github.com/actualbudget/actual.git`.
+
+Sau khi commit các thay đổi của bản fork, kiểm tra cây làm việc sạch rồi tạo một nhánh riêng để tích hợp. Đặt tên nhánh khác nhau cho mỗi đợt cập nhật.
+
+```sh
+git status --short
+git fetch upstream
+git remote set-head upstream --auto
+git switch -c sync-upstream
+git merge upstream/HEAD
+```
+
+Khi xử lý xung đột, rà soát tính năng mới của upstream cùng các phần tùy chỉnh của bản fork.
+
+- Bảng màu nằm trong [nguồn theme](packages/component-library/src/themes/source/). Dùng `yarn generate:theme-reference` khi thay đổi token.
+- Bố cục ngân sách nằm trong [Budget trên máy tính](packages/desktop-client/src/components/budget/) và [Budget trên điện thoại](packages/desktop-client/src/components/mobile/budget/). Các màn hình dùng lại thao tác và dữ liệu ngân sách của Actual.
+- Bản dịch nằm trong [vi.json](packages/desktop-client/src/locales/vi.json). Chạy `yarn generate:i18n` sau khi cập nhật để đối chiếu các chuỗi mới với `packages/desktop-client/locale/en.json`. Danh sách đơn vị tiền tệ nằm trong [currencies.ts](packages/loot-core/src/shared/currencies.ts).
+
+Kiểm tra nhánh tích hợp trước khi đưa thay đổi vào nhánh chính của fork. Nếu chưa có Chromium của Playwright, chạy `yarn playwright install chromium` sau bước cài dependencies.
+
+```sh
+yarn install --immutable
+yarn lint
+yarn typecheck
+yarn test
+yarn e2e
+```
+
+Để kiểm tra riêng các thao tác ngân sách trên hai bố cục, chạy `yarn playwright test budget.test.ts budget.mobile.test.ts automatic-budget-range.test.ts`.
+
+---
+
 <p align="center">
   <img src="/demo.png" alt="Actualbudget" />
 </p>

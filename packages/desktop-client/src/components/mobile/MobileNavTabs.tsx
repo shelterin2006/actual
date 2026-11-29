@@ -47,7 +47,7 @@ export function MobileNavTabs() {
   const navTabStyle = {
     flex: `1 1 ${100 / COLUMN_COUNT}%`,
     height: ROW_HEIGHT,
-    padding: 10,
+    padding: '5px 8px',
     maxWidth: `${100 / COLUMN_COUNT}%`,
   };
 
@@ -215,14 +215,14 @@ export function MobileNavTabs() {
   );
 
   return (
-    <animated.div
-      role="navigation"
+    <animated.nav
       {...bind()}
       style={{
         y,
         touchAction: 'pan-x',
         backgroundColor: theme.mobileNavBackground,
         borderTop: `1px solid ${theme.menuBorder}`,
+        borderRadius: '18px 18px 0 0',
         ...styles.shadow,
         height: TOTAL_HEIGHT + PILL_HEIGHT,
         width: '100%',
@@ -238,7 +238,7 @@ export function MobileNavTabs() {
           style={{
             backgroundColor: theme.pillBorder,
             borderRadius: 10,
-            width: 30,
+            width: 34,
             marginTop: 5,
             marginBottom: 5,
             padding: 2,
@@ -256,7 +256,7 @@ export function MobileNavTabs() {
           {navTabs}
         </View>
       </View>
-    </animated.div>
+    </animated.nav>
   );
 }
 
@@ -284,6 +284,9 @@ function NavTab({ Icon: TabIcon, name, path, style, onClick }: NavTabProps) {
         color: isActive ? theme.mobileNavItemSelected : theme.mobileNavItem,
         display: 'flex',
         flexDirection: 'column',
+        fontSize: 12,
+        fontWeight: isActive ? 700 : 500,
+        gap: 3,
         textDecoration: 'none',
         textAlign: 'center',
         textWrap: 'balance',
@@ -292,8 +295,25 @@ function NavTab({ Icon: TabIcon, name, path, style, onClick }: NavTabProps) {
       })}
       onClick={onClick}
     >
-      <TabIcon width={22} height={22} style={{ minHeight: '22px' }} />
-      {name}
+      {({ isActive }) => (
+        <>
+          <View
+            style={{
+              alignItems: 'center',
+              justifyContent: 'center',
+              height: 30,
+              width: 48,
+              borderRadius: 10,
+              backgroundColor: isActive
+                ? `color-mix(in srgb, ${theme.mobileNavItemSelected} 13%, transparent)`
+                : undefined,
+            }}
+          >
+            <TabIcon width={20} height={20} />
+          </View>
+          {name}
+        </>
+      )}
     </NavLink>
   );
 }

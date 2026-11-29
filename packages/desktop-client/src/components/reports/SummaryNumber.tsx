@@ -2,6 +2,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { theme } from '@actual-app/components/theme';
+import { spacing } from '@actual-app/components/tokens';
 import { View } from '@actual-app/components/view';
 
 import { FinancialText } from '#components/FinancialText';
@@ -10,8 +11,8 @@ import { useFormat } from '#hooks/useFormat';
 
 import { ReportCardValueSkeleton } from './ReportCardValueSkeleton';
 
-const FONT_SIZE_SCALE_FACTOR = 1.6;
-const CONTAINER_MARGIN = 8;
+const FONT_SIZE_SCALE_FACTOR = 1.35;
+const CONTAINER_MARGIN = spacing.sm;
 
 type SummaryNumberProps = {
   value: number;
@@ -37,7 +38,7 @@ export function SummaryNumber({
 
   displayAmount += suffix;
 
-  const fontSize = `min(${(FONT_SIZE_SCALE_FACTOR * 100) / displayAmount.length}cqi, calc(100cqb - ${CONTAINER_MARGIN * 2}px))`;
+  const fontSize = `min(60px, ${(FONT_SIZE_SCALE_FACTOR * 100) / displayAmount.length}cqi, calc(100cqb - ${CONTAINER_MARGIN * 2}px))`;
 
   return (
     <>
@@ -54,14 +55,13 @@ export function SummaryNumber({
                   : t('Positive amount: {{amount}}', { amount: displayAmount })
           }
           style={{
-            alignItems: 'center',
+            alignItems: 'flex-start',
+            alignSelf: 'stretch',
             flexGrow: 1,
             flexShrink: 1,
-            width: '100%',
             height: '100%',
-            maxWidth: '100%',
             containerType: 'size',
-            margin: `${CONTAINER_MARGIN}px 0`,
+            margin: `${CONTAINER_MARGIN}px 20px`,
             justifyContent: 'center',
             color: !isNumericValue
               ? theme.reportsNumberNeutral
@@ -72,7 +72,10 @@ export function SummaryNumber({
                   : theme.reportsNumberPositive,
           }}
         >
-          <FinancialText aria-hidden="true" style={{ fontSize, lineHeight: 1 }}>
+          <FinancialText
+            aria-hidden="true"
+            style={{ fontSize, fontWeight: 600, lineHeight: 1 }}
+          >
             <PrivacyFilter>{displayAmount}</PrivacyFilter>
           </FinancialText>
         </View>

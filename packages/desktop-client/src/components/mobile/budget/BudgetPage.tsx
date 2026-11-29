@@ -10,7 +10,6 @@ import { GridList, GridListItem } from 'react-aria-components';
 import { Trans, useTranslation } from 'react-i18next';
 
 import { Button } from '@actual-app/components/button';
-import { Card } from '@actual-app/components/card';
 import { AnimatedLoading } from '@actual-app/components/icons/AnimatedLoading';
 import { SvgLogo } from '@actual-app/components/icons/logo';
 import {
@@ -19,12 +18,14 @@ import {
   SvgCheveronRight,
 } from '@actual-app/components/icons/v1';
 import {
+  SvgAlertTriangle,
   SvgArrowButtonDown1,
   SvgCalendar,
 } from '@actual-app/components/icons/v2';
-import { styles } from '@actual-app/components/styles';
+import type { CSSProperties } from '@actual-app/components/styles';
 import { Text } from '@actual-app/components/text';
 import { theme } from '@actual-app/components/theme';
+import { radius, spacing } from '@actual-app/components/tokens';
 import { View } from '@actual-app/components/view';
 import { send } from '@actual-app/core/platform/client/connection';
 import * as monthUtils from '@actual-app/core/shared/months';
@@ -69,6 +70,14 @@ import { useDispatch } from '#redux';
 import { envelopeBudget } from '#spreadsheet/bindings';
 
 import { BudgetTable, PILL_STYLE } from './BudgetTable';
+
+const budgetHeaderStyle = {
+  backgroundColor: theme.cardBackground,
+  '& *': { color: theme.pageText },
+  '& button[data-pressed]': {
+    backgroundColor: theme.buttonBareBackgroundActive,
+  },
+} satisfies CSSProperties;
 
 function isBudgetType(input?: string): input is 'envelope' | 'tracking' {
   return ['envelope', 'tracking'].includes(input);
@@ -538,8 +547,10 @@ export function BudgetPage() {
   return (
     <Page
       padding={0}
+      style={{ backgroundColor: theme.pageBackground }}
       header={
         <MobilePageHeader
+          style={budgetHeaderStyle}
           title={
             <MonthSelector
               month={startMonth}
@@ -557,12 +568,12 @@ export function BudgetPage() {
               aria-label={t('Budget page menu')}
             >
               <SvgLogo
-                style={{ color: theme.mobileHeaderText }}
+                style={{ color: theme.accentText }}
                 width="20"
                 height="20"
               />
               <SvgCheveronRight
-                style={{ flexShrink: 0, color: theme.mobileHeaderTextSubdued }}
+                style={{ flexShrink: 0, color: theme.pageTextLight }}
                 width="14"
                 height="14"
               />
@@ -617,10 +628,7 @@ function Banners({ month, onBudgetAction }) {
   const [budgetType = 'envelope'] = useSyncedPref('budgetType');
 
   return (
-    <GridList
-      aria-label={t('Banners')}
-      style={{ backgroundColor: theme.mobilePageBackground }}
-    >
+    <GridList aria-label={t('Banners')}>
       <UncategorizedTransactionsBanner />
       <OverspendingBanner
         month={month}
@@ -634,25 +642,32 @@ function Banners({ month, onBudgetAction }) {
   );
 }
 
-function Banner({ type = 'info', children }) {
+function Banner({ type, children }) {
+  const indicatorColor =
+    type === 'critical' ? theme.errorTextDark : theme.warningTextDark;
+
   return (
-    <Card
+    <View
       style={{
-        height: 50,
-        marginTop: 10,
-        marginBottom: 10,
-        padding: 10,
-        justifyContent: 'center',
-        backgroundColor:
-          type === 'critical'
-            ? theme.errorBackground
-            : type === 'warning'
-              ? theme.warningBackground
-              : theme.noticeBackground,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: spacing.sm,
+        margin: `${spacing.md}px ${spacing.md}px 0`,
+        padding: spacing.md,
+        minHeight: 48,
+        border: `1px solid ${theme.border}`,
+        borderRadius: radius.card,
+        backgroundColor: theme.cardBackground,
       }}
     >
-      {children}
-    </Card>
+      <SvgAlertTriangle
+        width={16}
+        height={16}
+        aria-hidden="true"
+        style={{ flexShrink: 0, color: indicatorColor }}
+      />
+      <View style={{ flex: 1 }}>{children}</View>
+    </View>
   );
 }
 
@@ -972,7 +987,8 @@ function MonthSelector({
   const nextEnabled = month < monthBounds.end;
 
   const arrowButtonStyle = {
-    padding: 10,
+    flexShrink: 0,
+    padding: 8,
     margin: 2,
   };
 
@@ -999,16 +1015,17 @@ function MonthSelector({
         style={{
           textAlign: 'center',
           fontSize: 16,
-          fontWeight: 500,
+          fontWeight: 650,
+          gap: spacing.xs,
+          paddingInline: spacing.xs,
         }}
         onPress={() => {
           onOpenMonthMenu?.(month);
         }}
         data-month={month}
       >
-        <Text style={styles.underlinedText}>
-          {monthUtils.format(month, "MMMM ''yy", locale)}
-        </Text>
+        <Text>{monthUtils.format(month, "MMMM ''yy", locale)}</Text>
+        <SvgArrowButtonDown1 width={10} height={10} aria-hidden="true" />
       </Button>
       <Button
         aria-label={t('Next month')}

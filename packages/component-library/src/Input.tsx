@@ -15,6 +15,7 @@ import { theme } from './theme';
 import {
   componentSizeControl,
   componentSizeText,
+  radius,
   sizeResponsiveStyles,
 } from './tokens';
 import type { ComponentSize } from './tokens';
@@ -25,7 +26,7 @@ export const baseInputStyle = {
   color: theme.formInputText,
   margin: 0,
   padding: 5,
-  borderRadius: 4,
+  borderRadius: radius.control,
   border: '1px solid ' + theme.formInputBorder,
 };
 
@@ -81,7 +82,7 @@ const buildInputClassName = (
     flexShrink: 0,
     '&[data-focused]': {
       border: '1px solid ' + theme.formInputBorderSelected,
-      boxShadow: '0 1px 1px ' + theme.formInputShadowSelected,
+      boxShadow: `0 0 0 1px ${theme.formInputShadowSelected}`,
     },
     '&[data-disabled]': {
       color: theme.formInputTextPlaceholder,
@@ -166,7 +167,10 @@ export function Input({
 const bigInputChrome: Record<string, unknown> = {
   border: 'none',
   ...styles.shadow,
-  '&[data-focused]': { border: 'none', ...styles.shadow },
+  '&[data-focused]': {
+    border: 'none',
+    boxShadow: `0 0 0 2px ${theme.formInputShadowSelected}`,
+  },
 };
 
 const defaultBigInputClassName = buildInputClassName(undefined, {

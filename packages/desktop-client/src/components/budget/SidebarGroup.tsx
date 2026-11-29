@@ -1,7 +1,7 @@
 // @ts-strict-ignore
 import React, { useRef } from 'react';
 import type { CSSProperties, RefCallback } from 'react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 
 import { Button } from '@actual-app/components/button';
 import { SvgAdd, SvgExpandArrow } from '@actual-app/components/icons/v0';
@@ -25,6 +25,7 @@ import { useGlobalPref } from '#hooks/useGlobalPref';
 
 type SidebarGroupProps = {
   group: CategoryGroupEntity;
+  isBoard?: boolean;
   editing?: boolean;
   collapsed: boolean;
   dragPreview?: boolean;
@@ -47,6 +48,7 @@ type SidebarGroupProps = {
 
 export function SidebarGroup({
   group,
+  isBoard = false,
   editing,
   collapsed,
   dragPreview,
@@ -119,14 +121,13 @@ export function SidebarGroup({
         alignItems: 'center',
         userSelect: 'none',
         WebkitUserSelect: 'none',
-        height: 20,
+        minHeight: isBoard ? 32 : undefined,
+        height: isBoard ? undefined : 20,
       }}
       ref={triggerRef}
-      onClick={() => {
-        onToggleCollapse(group.id);
-      }}
+      onClick={isBoard ? undefined : () => onToggleCollapse(group.id)}
     >
-      {!dragPreview && (
+      {!dragPreview && !isBoard && (
         <SvgExpandArrow
           width={8}
           height={8}
@@ -139,23 +140,63 @@ export function SidebarGroup({
           }}
         />
       )}
-      <div
-        style={{
-          textOverflow: 'ellipsis',
-          whiteSpace: 'nowrap',
-          overflow: 'hidden',
-          minWidth: 0,
-        }}
-      >
-        {dragPreview && <Text style={{ fontWeight: 500 }}>Group: </Text>}
-        {group.name}
-      </div>
+      {isBoard ? (
+        <h3 style={{ margin: 0, minWidth: 0 }}>
+          <Button
+            variant="bare"
+            aria-expanded={!collapsed}
+            style={{
+              padding: 0,
+              gap: 8,
+              fontWeight: 650,
+              fontSize: 17,
+              textAlign: 'start',
+            }}
+            onPress={() => onToggleCollapse?.(group.id)}
+          >
+            <SvgExpandArrow
+              width={9}
+              height={9}
+              aria-hidden
+              style={{
+                flexShrink: 0,
+                transform: collapsed ? 'rotate(-90deg)' : undefined,
+              }}
+            />
+            <span style={{ overflowWrap: 'anywhere' }}>{group.name}</span>
+          </Button>
+        </h3>
+      ) : (
+        <div
+          style={{
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
+            minWidth: 0,
+          }}
+        >
+          {dragPreview && <Text style={{ fontWeight: 500 }}>Group: </Text>}
+          {group.name}
+        </div>
+      )}
+      {isBoard && group.hidden && (
+        <span
+          style={{
+            marginInlineStart: 8,
+            color: theme.pageTextLight,
+            fontSize: 11,
+          }}
+        >
+          <Trans>Hidden</Trans>
+        </span>
+      )}
       {!dragPreview && (
         <>
           <View style={{ marginLeft: 5, flexShrink: 0 }}>
             <Button
               variant="bare"
               className="hover-visible"
+              aria-label={isBoard ? t('Group options') : undefined}
               style={{ padding: 3 }}
               onPress={handleContextMenu}
             >
@@ -200,11 +241,15 @@ export function SidebarGroup({
       innerRef={innerRef}
       style={{
         ...style,
-        width: 200 + 100 * categoryExpandedState,
-        backgroundColor: theme.budgetHeaderCurrentMonth,
+        width: isBoard ? '100%' : 200 + 100 * categoryExpandedState,
+        minHeight: isBoard ? 34 : undefined,
+        backgroundColor:
+          isBoard && !dragPreview
+            ? 'transparent'
+            : theme.budgetHeaderCurrentMonth,
         overflow: 'hidden',
         '& .hover-visible': {
-          display: 'none',
+          display: isBoard ? 'flex' : 'none',
         },
         ...(!dragPreview && {
           '&:hover .hover-visible': {
@@ -242,7 +287,7 @@ export function SidebarGroup({
           }
         }}
         onBlur={() => onEdit(null)}
-        style={{ fontWeight: 600 }}
+        style={{ fontWeight: 600, ...(isBoard && { border: 0 }) }}
         inputProps={{
           style: { marginLeft: 20 },
           placeholder: temporary ? t('New group name') : '',

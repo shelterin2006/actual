@@ -17,9 +17,10 @@ import { useGlobalPref } from '#hooks/useGlobalPref';
 import { useLocalPref } from '#hooks/useLocalPref';
 
 import { BudgetCategories } from './BudgetCategories';
+import { BudgetGettingStarted } from './BudgetGettingStarted';
 import { BudgetSummaries } from './BudgetSummaries';
 import { BudgetTotals } from './BudgetTotals';
-import { MonthsProvider } from './MonthsContext';
+import { clampMonth, MonthsProvider } from './MonthsContext';
 import type { MonthBounds } from './MonthsContext';
 import {
   findSortDown,
@@ -27,6 +28,8 @@ import {
   getScrollbarWidth,
   separateGroups,
 } from './util';
+
+import { useBudgetComponents } from '.';
 
 type BudgetTableProps = {
   type: string;
@@ -244,6 +247,8 @@ export function BudgetTable(props: BudgetTableProps) {
   };
 
   const schedulesQuery = useMemo(() => q('schedules').select('*'), []);
+  const isBoard = numMonths === 1;
+  const { SummaryComponent } = useBudgetComponents();
 
   return (
     <View
@@ -262,27 +267,36 @@ export function BudgetTable(props: BudgetTableProps) {
         }),
       }}
     >
-      <View
-        style={{
-          flexDirection: 'row',
-          overflow: 'hidden',
-          flexShrink: 0,
-          // This is necessary to align with the table because the
-          // table has this padding to allow the shadow to show
-          paddingLeft: 5,
-          paddingRight: 5 + getScrollbarWidth(),
-        }}
-      >
-        <View style={{ width: 200 + 100 * categoryExpandedState }} />
-        <MonthsProvider
-          startMonth={prewarmStartMonth}
-          numMonths={numMonths}
-          monthBounds={monthBounds}
-          type={type}
+      {isBoard ? (
+        <View style={{ flexShrink: 0 }}>
+          <SummaryComponent
+            month={clampMonth(prewarmStartMonth, monthBounds)}
+            isBoard
+          />
+          <BudgetGettingStarted />
+        </View>
+      ) : (
+        <View
+          style={{
+            flexDirection: 'row',
+            overflow: 'hidden',
+            flexShrink: 0,
+            paddingLeft: 5,
+            paddingRight: 5 + getScrollbarWidth(),
+            marginBottom: 8,
+          }}
         >
-          <BudgetSummaries />
-        </MonthsProvider>
-      </View>
+          <View style={{ width: 200 + 100 * categoryExpandedState }} />
+          <MonthsProvider
+            startMonth={prewarmStartMonth}
+            numMonths={numMonths}
+            monthBounds={monthBounds}
+            type={type}
+          >
+            <BudgetSummaries />
+          </MonthsProvider>
+        </View>
+      )}
 
       <MonthsProvider
         startMonth={startMonth}
@@ -291,6 +305,7 @@ export function BudgetTable(props: BudgetTableProps) {
         type={type}
       >
         <BudgetTotals
+          isBoard={isBoard}
           toggleHiddenCategories={toggleHiddenCategories}
           expandAllCategories={expandAllCategories}
           collapseAllCategories={collapseAllCategories}
@@ -299,11 +314,11 @@ export function BudgetTable(props: BudgetTableProps) {
           ref={scrollContainerRef}
           data-testid="budget-table-scroll-container"
           style={{
-            overflowY: 'scroll',
+            overflowY: isBoard ? 'auto' : 'scroll',
             overflowAnchor: 'none',
             flex: 1,
-            paddingLeft: 5,
-            paddingRight: 5,
+            paddingInline: isBoard ? 0 : 5,
+            paddingBottom: isBoard ? 8 : 0,
           }}
         >
           <View
@@ -314,6 +329,7 @@ export function BudgetTable(props: BudgetTableProps) {
           >
             <SchedulesProvider query={schedulesQuery}>
               <BudgetCategories
+                isBoard={isBoard}
                 categoryGroups={categoryGroups}
                 editingCell={editing}
                 onEditMonth={onEditMonth}

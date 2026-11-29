@@ -50,13 +50,64 @@ test.describe('Budget', () => {
     await expect(page).toMatchThemeScreenshots();
   });
 
-  test('budget table is rendered', async () => {
-    await expect(budgetPage.budgetTable).toBeVisible();
+  test('shows grouped budget cards and lets users edit a category', async () => {
+    const expenses = budgetPage.budgetTable.getByRole('region', {
+      name: 'Usual Expenses',
+      exact: true,
+    });
+    const food = expenses.getByTestId('row').filter({ hasText: 'Food' });
+
+    await expect(food.getByTestId('category-name')).toHaveText('Food');
     expect(await budgetPage.getTableTotals()).toEqual({
       budgeted: expect.any(Number),
       spent: expect.any(Number),
       balance: expect.any(Number),
     });
+
+    await budgetPage.setBudgetedAmount('Food', '432.10');
+    await expect(food.getByTestId('budget')).toHaveText('432.10');
+  });
+
+  test('reorders cards when a group is dropped on a category in another group', async () => {
+    await page.setViewportSize({ width: 1600, height: 1000 });
+    const groups = budgetPage.budgetTable.getByRole('region');
+    const expenses = budgetPage.budgetTable.getByRole('region', {
+      name: 'Usual Expenses',
+      exact: true,
+    });
+    const dragHandle = expenses.locator('[draggable="true"]').filter({
+      has: page.getByRole('heading', { name: 'Usual Expenses', exact: true }),
+    });
+    const bills = budgetPage.budgetTable.getByRole('region', {
+      name: 'Bills',
+      exact: true,
+    });
+    const powerRow = bills.getByTestId('row').filter({
+      has: page.getByText('Power', { exact: true }),
+    });
+
+    await expect(groups.first()).toHaveAccessibleName('Usual Expenses');
+    await dragHandle.scrollIntoViewIfNeeded();
+    const source = await dragHandle.boundingBox();
+    const target = await powerRow.boundingBox();
+    if (!source || !target) {
+      throw new Error('The group header and target category must be visible');
+    }
+
+    const sourceX = source.x + source.width / 2;
+    const sourceY = source.y + source.height / 2;
+    const targetX = target.x + target.width / 2;
+    const targetY = target.y + target.height / 2;
+
+    await page.mouse.move(sourceX, sourceY);
+    await page.mouse.down();
+    await page.mouse.move(sourceX + 20, sourceY + 4, { steps: 10 });
+    await page.mouse.move(targetX, targetY, { steps: 10 });
+    await page.mouse.move(targetX + 7, targetY + 1, { steps: 10 });
+    await page.mouse.up();
+
+    await expect(groups.first()).toHaveAccessibleName('Bills');
+    await expect(groups.nth(1)).toHaveAccessibleName('Usual Expenses');
   });
 
   test('clicking on spent amounts opens a transaction page', async () => {

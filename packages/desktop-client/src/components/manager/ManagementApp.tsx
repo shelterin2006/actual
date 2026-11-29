@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { Trans } from 'react-i18next';
-import { Navigate, Route, Routes } from 'react-router';
+import { Navigate, Route, Routes, useLocation } from 'react-router';
 
 import { Text } from '@actual-app/components/text';
 import { theme } from '@actual-app/components/theme';
@@ -36,25 +36,29 @@ import { Login } from './subscribe/Login';
 import { OpenIdCallback } from './subscribe/OpenIdCallback';
 import { WelcomeScreen } from './WelcomeScreen';
 
-function Version() {
+function Version({ inline = false }: { inline?: boolean }) {
   const version = useServerVersion();
 
   return (
     <Text
-      style={{
-        color: theme.pageTextSubdued,
-        ':hover': { color: theme.pageText },
-        margin: 15,
-        marginLeft: 17,
-        [`@media (min-width: ${tokens.breakpoint_small})`]: {
-          position: 'absolute',
-          bottom: 0,
-          right: 0,
-          marginLeft: 15,
-          marginRight: 17,
-          zIndex: 5001,
-        },
-      }}
+      style={
+        inline
+          ? { color: theme.pageTextLight, fontSize: 12 }
+          : {
+              color: theme.pageTextSubdued,
+              ':hover': { color: theme.pageText },
+              margin: 15,
+              marginLeft: 17,
+              [`@media (min-width: ${tokens.breakpoint_small})`]: {
+                position: 'absolute',
+                bottom: 0,
+                right: 0,
+                marginLeft: 15,
+                marginRight: 17,
+                zIndex: 5001,
+              },
+            }
+      }
     >
       <Trans>
         App: v{{ appVersion: window.Actual.ACTUAL_VERSION }} | Server:{' '}
@@ -72,6 +76,8 @@ export function ManagementApp() {
   const isLoading = useSelector(state => state.app.loadingText !== null);
   const userData = useSelector(state => state.user.data);
   const multiuserEnabled = useMultiuserEnabled();
+  const { pathname } = useLocation();
+  const isWelcomeScreen = !!userData && files?.length === 0 && pathname === '/';
 
   const managerHasInitialized = useSelector(
     state => state.app.managerHasInitialized,
@@ -125,7 +131,7 @@ export function ManagementApp() {
             bottom: 0,
             justifyContent: 'center',
             left: 0,
-            padding: 20,
+            padding: isWelcomeScreen ? 0 : 20,
             position: 'absolute',
             right: 0,
             top: 0,
@@ -140,7 +146,19 @@ export function ManagementApp() {
                 {files && files.length > 0 ? (
                   <Route path="/" element={<BudgetFileSelection />} />
                 ) : (
-                  <Route path="/" element={<WelcomeScreen />} />
+                  <Route
+                    path="/"
+                    element={
+                      <WelcomeScreen
+                        footer={
+                          <>
+                            <ServerURL inline />
+                            <Version inline />
+                          </>
+                        }
+                      />
+                    }
+                  />
                 )}
 
                 {multiuserEnabled && (
@@ -211,13 +229,13 @@ export function ManagementApp() {
         </View>
       )}
 
-      {managerHasInitialized && !isLoading && (
+      {managerHasInitialized && !isLoading && !isWelcomeScreen && (
         <Routes>
           <Route path="/config-server" element={null} />
           <Route path="/*" element={<ServerURL />} />
         </Routes>
       )}
-      <Version />
+      {!isWelcomeScreen && <Version />}
     </View>
   );
 }

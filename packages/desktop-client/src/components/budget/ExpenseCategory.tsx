@@ -18,12 +18,18 @@ import type {
 import { Row } from '#components/table';
 import { useDragRef } from '#hooks/useDragRef';
 
+import { BudgetBoardMonth } from './BudgetBoardMonth';
+import {
+  budgetBoardCategory,
+  budgetBoardCategoryBody,
+} from './budgetCategoryBoardStyles';
 import { RenderMonths } from './RenderMonths';
 import { SidebarCategory } from './SidebarCategory';
 
 import { useBudgetComponents } from '.';
 
 type ExpenseCategoryProps = {
+  isBoard?: boolean;
   cat: CategoryEntity;
   categoryGroup?: CategoryGroupEntity;
   editingCell: { id: string; cell: string } | null;
@@ -39,6 +45,7 @@ type ExpenseCategoryProps = {
 };
 
 export function ExpenseCategory({
+  isBoard = false,
   cat,
   categoryGroup,
   editingCell,
@@ -73,20 +80,28 @@ export function ExpenseCategory({
   });
 
   const { ExpenseCategoryComponent: MonthComponent } = useBudgetComponents();
+  const Months = isBoard ? BudgetBoardMonth : RenderMonths;
 
   return (
     <Row
       innerRef={dropRef}
       collapsed
       style={{
-        backgroundColor: theme.budgetCurrentMonth,
-        opacity: cat.hidden || categoryGroup?.hidden ? 0.5 : undefined,
+        backgroundColor: isBoard ? undefined : theme.budgetCurrentMonth,
+        ...(isBoard && budgetBoardCategory),
+        opacity:
+          !isBoard && (cat.hidden || categoryGroup?.hidden) ? 0.5 : undefined,
       }}
     >
       <DropHighlight pos={dropPos} offset={{ top: 1 }} />
 
-      <View style={{ flex: 1, flexDirection: 'row' }}>
+      <View
+        style={
+          isBoard ? budgetBoardCategoryBody : { flex: 1, flexDirection: 'row' }
+        }
+      >
         <SidebarCategory
+          isBoard={isBoard}
           innerRef={handleDragRef}
           category={cat}
           categoryGroup={categoryGroup}
@@ -102,9 +117,12 @@ export function ExpenseCategory({
           onDelete={onDelete}
         />
 
-        <RenderMonths>
+        <Months
+          {...(isBoard && { categoryId: cat.id, isIncome: !!cat.is_income })}
+        >
           {({ month }) => (
             <MonthComponent
+              isBoard={isBoard}
               month={month}
               editing={
                 editingCell &&
@@ -117,7 +135,7 @@ export function ExpenseCategory({
               onShowActivity={onShowActivity}
             />
           )}
-        </RenderMonths>
+        </Months>
       </View>
     </Row>
   );

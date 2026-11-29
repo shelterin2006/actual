@@ -59,10 +59,10 @@ export const contrastPairs: ContrastPair[] = [
   text('pageTextPositive', 'pageBackground'),
   text('pageTextLink', 'pageBackground'),
   text('pageTextLink', 'tableBackground'),
-  secondary('pageTextLight', 'pageBackground'),
-  secondary('pageTextLight', 'tableBackground'),
-  secondary('pageTextLight', 'modalBackground'),
-  secondary('pageTextLight', 'mobilePageBackground'),
+  text('pageTextLight', 'pageBackground'),
+  text('pageTextLight', 'tableBackground'),
+  text('pageTextLight', 'modalBackground'),
+  text('pageTextLight', 'mobilePageBackground'),
   secondary('pageTextSubdued', 'pageBackground'),
   secondary('pageTextSubdued', 'tableBackground'),
 
@@ -92,6 +92,12 @@ export const contrastPairs: ContrastPair[] = [
     'sidebarBackground',
   ),
   text('sidebarBudgetName', 'sidebarBackground'),
+  text('sidebarTextMuted', 'sidebarBackground'),
+  secondary('sidebarItemBackgroundPending', 'sidebarBackground'),
+  secondary('sidebarItemBackgroundPositive', 'sidebarBackground'),
+  secondary('sidebarItemBackgroundFailed', 'sidebarBackground'),
+  text('sidebarTextPositive', 'sidebarBackground'),
+  text('sidebarTextFailed', 'sidebarBackground'),
 
   text('settingsCardText', 'settingsCardBackground'),
   secondary('settingsCardTextSubdued', 'settingsCardBackground'),
@@ -117,6 +123,9 @@ export const contrastPairs: ContrastPair[] = [
   text('buttonNormalText', 'buttonNormalBackground'),
   text('buttonNormalTextHover', 'buttonNormalBackgroundHover'),
   text('buttonNormalSelectedText', 'buttonNormalSelectedBackground'),
+  text('buttonMenuText', 'menuAutoCompleteBackground'),
+  text('buttonMenuSelectedText', 'buttonMenuSelectedBackground'),
+  text('buttonMenuSelectedTextHover', 'buttonMenuSelectedBackgroundHover'),
   text('buttonBareText', 'pageBackground'),
   text('buttonBareText', 'tableBackground'),
 
@@ -143,7 +152,8 @@ export const contrastPairs: ContrastPair[] = [
 
   text('formInputText', 'formInputBackground'),
   text('formLabelText', 'tableBackground'),
-  secondary('formInputTextPlaceholder', 'formInputBackground'),
+  text('formInputTextPlaceholder', 'formInputBackground'),
+  text('formInputTextPlaceholderSelected', 'formInputBackgroundSelected'),
 
   text('pillText', 'pillBackground'),
   text('pillTextSelected', 'pillBackgroundSelected'),

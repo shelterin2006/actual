@@ -1,7 +1,7 @@
 // @ts-strict-ignore
 import React, { useRef } from 'react';
 import type { CSSProperties, Ref } from 'react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 
 import { Button } from '@actual-app/components/button';
 import { SvgCheveronDown } from '@actual-app/components/icons/v1';
@@ -21,6 +21,7 @@ import { SidebarCategoryButtons } from './SidebarCategoryButtons';
 
 type SidebarCategoryProps = {
   innerRef: Ref<HTMLDivElement>;
+  isBoard?: boolean;
   category: CategoryEntity;
   categoryGroup?: CategoryGroupEntity;
   dragPreview?: boolean;
@@ -45,6 +46,7 @@ type SidebarCategoryProps = {
 
 export function SidebarCategory({
   innerRef,
+  isBoard = false,
   category,
   categoryGroup,
   dragPreview,
@@ -92,17 +94,37 @@ export function SidebarCategory({
         alignItems: 'center',
         userSelect: 'none',
         WebkitUserSelect: 'none',
-        opacity: category.hidden || categoryGroup?.hidden ? 0.33 : undefined,
+        opacity:
+          !isBoard && (category.hidden || categoryGroup?.hidden)
+            ? 0.33
+            : undefined,
         backgroundColor: 'transparent',
         height: 20,
       }}
       ref={triggerRef}
     >
-      <TextOneLine data-testid="category-name">{category.name}</TextOneLine>
+      <TextOneLine
+        data-testid="category-name"
+        style={isBoard ? { fontSize: 15, fontWeight: 600 } : undefined}
+      >
+        {category.name}
+      </TextOneLine>
+      {isBoard && category.hidden && (
+        <span
+          style={{
+            marginInlineStart: 8,
+            color: theme.pageTextLight,
+            fontSize: 11,
+          }}
+        >
+          <Trans>Hidden</Trans>
+        </span>
+      )}
       <View style={{ flexShrink: 0, marginLeft: 5 }}>
         <Button
           variant="bare"
           className="hover-visible"
+          aria-label={isBoard ? t('Category options') : undefined}
           style={{ color: 'currentColor', padding: 3 }}
           onPress={handleContextMenu}
         >
@@ -125,10 +147,11 @@ export function SidebarCategory({
     <View
       innerRef={innerRef}
       style={{
-        width: 200 + 100 * categoryExpandedState,
+        width: isBoard ? '100%' : 200 + 100 * categoryExpandedState,
+        minHeight: isBoard ? 34 : undefined,
         overflow: 'hidden',
         '& .hover-visible': {
-          display: 'none',
+          display: isBoard ? 'flex' : 'none',
         },
         ...(!dragging &&
           !dragPreview && {
@@ -173,7 +196,11 @@ export function SidebarCategory({
           }
         }}
         onBlur={() => onEditName(null)}
-        style={{ paddingLeft: 13, ...(isLast && { borderBottomWidth: 0 }) }}
+        style={{
+          paddingLeft: isBoard ? 0 : 13,
+          ...(isBoard && { border: 0 }),
+          ...(isLast && { borderBottomWidth: 0 }),
+        }}
         inputProps={{
           placeholder: temporary ? t('New category name') : '',
         }}

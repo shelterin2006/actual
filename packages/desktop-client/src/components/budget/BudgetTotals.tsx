@@ -10,7 +10,6 @@ import {
 } from '@actual-app/components/icons/v2';
 import { Menu } from '@actual-app/components/menu';
 import { Popover } from '@actual-app/components/popover';
-import { styles } from '@actual-app/components/styles';
 import { theme } from '@actual-app/components/theme';
 import { View } from '@actual-app/components/view';
 
@@ -22,12 +21,14 @@ import { getScrollbarWidth } from './util';
 import { useBudgetComponents } from '.';
 
 type BudgetTotalsProps = {
+  isBoard?: boolean;
   toggleHiddenCategories: () => void;
   expandAllCategories: () => void;
   collapseAllCategories: () => void;
 };
 
 export const BudgetTotals = memo(function BudgetTotals({
+  isBoard = false,
   toggleHiddenCategories,
   expandAllCategories,
   collapseAllCategories,
@@ -63,21 +64,30 @@ export const BudgetTotals = memo(function BudgetTotals({
     <View
       data-testid="budget-totals"
       style={{
-        backgroundColor: theme.budgetCurrentMonth, //use budget colors, not generic table colors
+        backgroundColor: theme.budgetHeaderCurrentMonth,
         flexDirection: 'row',
         flexShrink: 0,
-        boxShadow: styles.cardShadow,
         marginLeft: 5,
         marginRight: 5 + getScrollbarWidth(),
-        borderRadius: '4px 4px 0 0',
-        borderBottom: '1px solid ' + theme.tableBorder,
+        borderRadius: '12px 12px 0 0',
+        boxShadow: `inset 0 0 0 1px ${theme.tableBorder}`,
         '& .hover-visible': {
           opacity: 0,
           transition: 'opacity .25s',
         },
-        '&:hover .hover-visible': {
+        '&:hover .hover-visible, &:focus-within .hover-visible': {
           opacity: 1,
         },
+        ...(isBoard && {
+          backgroundColor: 'transparent',
+          boxShadow: 'none',
+          gap: '4px 24px',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          margin: 0,
+          padding: '18px 0 10px',
+        }),
       }}
     >
       <View
@@ -92,51 +102,72 @@ export const BudgetTotals = memo(function BudgetTotals({
           alignItems: 'center',
           userSelect: 'none',
           WebkitUserSelect: 'none',
+          ...(isBoard && {
+            gap: 8,
+            width: 'auto',
+            padding: 0,
+            color: theme.pageText,
+          }),
         }}
       >
-        <Button
-          variant="bare"
-          aria-label={getExpandStateLabel()}
-          onPress={cycleExpandedState}
-          className="hover-visible"
-          style={{
-            color: 'currentColor',
-            padding: 3,
-            marginRight: 10,
-          }}
-        >
-          {categoryExpandedState === 0 ? (
-            <SvgArrowButtonSingleLeft1
-              style={{
-                width: 12,
-                height: 12,
-              }}
-            />
-          ) : categoryExpandedState === 1 ? (
-            <SvgArrowButtonLeft1
-              style={{
-                width: 12,
-                height: 12,
-              }}
-            />
-          ) : (
-            <SvgArrowButtonRight1
-              style={{
-                width: 12,
-                height: 12,
-              }}
-            />
-          )}
-        </Button>
-        <View style={{ flexGrow: '1' }}>
-          <Trans>Category</Trans>
-        </View>
+        {!isBoard && (
+          <Button
+            variant="bare"
+            aria-label={getExpandStateLabel()}
+            onPress={cycleExpandedState}
+            className="hover-visible"
+            style={{
+              color: 'currentColor',
+              padding: 3,
+              marginRight: 10,
+            }}
+          >
+            {categoryExpandedState === 0 ? (
+              <SvgArrowButtonSingleLeft1
+                style={{
+                  width: 12,
+                  height: 12,
+                }}
+              />
+            ) : categoryExpandedState === 1 ? (
+              <SvgArrowButtonLeft1
+                style={{
+                  width: 12,
+                  height: 12,
+                }}
+              />
+            ) : (
+              <SvgArrowButtonRight1
+                style={{
+                  width: 12,
+                  height: 12,
+                }}
+              />
+            )}
+          </Button>
+        )}
+        {isBoard ? (
+          <h2
+            style={{
+              fontSize: 22,
+              margin: 0,
+              fontWeight: 680,
+              letterSpacing: '-0.02em',
+            }}
+          >
+            <Trans>Categories</Trans>
+          </h2>
+        ) : (
+          <View style={{ flexGrow: '1' }}>
+            <Trans>Category</Trans>
+          </View>
+        )}
         <Button
           ref={triggerRef}
           variant="bare"
           aria-label={t('Menu')}
           onPress={() => setMenuOpen(true)}
-          style={{ color: 'currentColor', padding: 3 }}
+          style={{ color: 'currentColor', padding: isBoard ? 8 : 3 }}
         >
           <SvgDotsHorizontalTriple
             width={15}
@@ -179,8 +210,10 @@ export const BudgetTotals = memo(function BudgetTotals({
           />
         </Popover>
       </View>
-      <RenderMonths>
-        <MonthComponent />
+      <RenderMonths
+        style={isBoard ? { flex: '0 1 auto', borderLeft: 0 } : undefined}
+      >
+        <MonthComponent isBoard={isBoard} />
       </RenderMonths>
     </View>
   );

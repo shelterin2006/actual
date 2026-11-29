@@ -8,13 +8,14 @@ import type { TFunction } from 'i18next';
 
 import { Link } from '#components/common/Link';
 import { useGlobalPref } from '#hooks/useGlobalPref';
-import { availableLanguages, setI18NextLanguage } from '#i18n';
+import { availableLanguages } from '#i18n';
 
 import { SettingsGroup } from './SettingsGroup';
 import { SettingsRow } from './SettingsRow';
 
 const languageDisplayNameOverride: { [key: string]: string } = {
   'pt-BR': 'Português (Brasil)',
+  vi: 'Tiếng Việt',
 };
 
 const languageOptions = (t: TFunction): SelectOption[] =>
@@ -40,6 +41,7 @@ export function LanguageSettings() {
   return (
     <SettingsGroup title={t('Language')}>
       <SettingsRow
+        htmlFor="settings-language"
         title={t('Display language')}
         description={
           isEnabled ? (
@@ -77,16 +79,13 @@ export function LanguageSettings() {
         }
         control={
           <Select
-            aria-label={t('Select language')}
+            id="settings-language"
             options={languageOptions(t)}
             value={isEnabled ? (language ?? '') : 'not-available'}
             defaultLabel={
               isEnabled ? t('Select language') : t('No languages available')
             }
-            onChange={value => {
-              setLanguage(value);
-              setI18NextLanguage(value);
-            }}
+            onChange={setLanguage}
             disabled={!isEnabled}
           />
         }

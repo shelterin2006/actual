@@ -7,5 +7,16 @@ type SettingsPageTitleProps = {
 };
 
 export function SettingsPageTitle({ children }: SettingsPageTitleProps) {
-  return <h1 style={{ ...pageTitleStyle, margin: 0 }}>{children}</h1>;
+  return (
+    <h2
+      style={{
+        ...pageTitleStyle,
+        fontSize: 'clamp(22px, 2.6vw, 28px)',
+        margin: 0,
+        overflowWrap: 'anywhere',
+      }}
+    >
+      {children}
+    </h2>
+  );
 }

@@ -25,7 +25,7 @@ import { Popover } from '@actual-app/components/popover';
 import { styles } from '@actual-app/components/styles';
 import { Text } from '@actual-app/components/text';
 import { theme } from '@actual-app/components/theme';
-import { tokens } from '@actual-app/components/tokens';
+import { radius, tokens } from '@actual-app/components/tokens';
 import { Tooltip } from '@actual-app/components/tooltip';
 import { View } from '@actual-app/components/view';
 import {
@@ -311,14 +311,14 @@ function BudgetFileListItem({
     >
       <View
         className={css({
-          ...styles.shadow,
           flexDirection: 'row',
           justifyContent: 'space-between',
           alignItems: 'center',
           margin: '5px 10px',
           padding: 15,
           cursor: 'pointer',
-          borderRadius: 6,
+          border: `1px solid ${theme.border}`,
+          borderRadius: radius.card,
           backgroundColor: theme.buttonNormalBackground,
           '&:hover': {
             backgroundColor: theme.buttonNormalBackgroundHover,
@@ -672,7 +672,9 @@ export function BudgetFileSelection({
           style={{
             flexDirection: 'row',
             justifyContent: 'flex-end',
-            alignItems: 'stretch',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: 8,
             margin: 10,
             minHeight: 39,
           }}
@@ -681,7 +683,6 @@ export function BudgetFileSelection({
             variant="bare"
             style={{
               ...narrowButtonStyle,
-              marginLeft: 10,
               color: theme.pageTextLight,
             }}
             onPress={() => {
@@ -696,7 +697,6 @@ export function BudgetFileSelection({
             onPress={() => onCreate()}
             style={{
               ...narrowButtonStyle,
-              marginLeft: 10,
             }}
           >
             <Trans>Create new file</Trans>
@@ -708,7 +708,6 @@ export function BudgetFileSelection({
               onPress={() => onCreate({ testMode: true })}
               style={{
                 ...narrowButtonStyle,
-                marginLeft: 10,
               }}
             >
               <Trans>Create test file</Trans>

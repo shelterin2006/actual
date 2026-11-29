@@ -8,12 +8,15 @@ import { css } from '@emotion/css';
 
 import { Checkbox } from '#components/forms';
 import { useSyncedPref } from '#hooks/useSyncedPref';
+import { saveSyncedPrefs } from '#prefs/prefsSlice';
+import { useDispatch } from '#redux';
 
 import { SettingsGroup } from './SettingsGroup';
 import { SettingsRow } from './SettingsRow';
 
 export function CurrencySettings() {
   const { t } = useTranslation();
+  const dispatch = useDispatch();
 
   const currencyTranslations = useMemo(
     () =>
@@ -72,14 +75,13 @@ export function CurrencySettings() {
         ['USD', t('US Dollar')],
         ['UYU', t('Uruguayan Peso')],
         ['UZS', t('Uzbek Soum')],
+        ['VND', t('Vietnamese Dong')],
         ['ZAR', t('South African Rand')],
       ]),
     [t],
   );
 
-  const [defaultCurrencyCode, setDefaultCurrencyCodePref] = useSyncedPref(
-    'defaultCurrencyCode',
-  );
+  const [defaultCurrencyCode] = useSyncedPref('defaultCurrencyCode');
   const selectedCurrencyCode = defaultCurrencyCode || '';
 
   const [symbolPosition, setSymbolPositionPref] = useSyncedPref(
@@ -88,9 +90,6 @@ export function CurrencySettings() {
   const [spaceEnabled, setSpaceEnabledPref] = useSyncedPref(
     'currencySpaceBetweenAmountAndSymbol',
   );
-  const [, setNumberFormatPref] = useSyncedPref('numberFormat');
-  const [, setHideFractionPref] = useSyncedPref('hideFraction');
-
   const selectButtonClassName = css({
     '&[data-hovered]': {
       backgroundColor: theme.buttonNormalBackgroundHover,
@@ -109,18 +108,28 @@ export function CurrencySettings() {
     ];
   });
 
-  const handleCurrencyChange = (code: string) => {
-    setDefaultCurrencyCodePref(code);
-    if (code !== '') {
-      const cur = getCurrency(code);
-      setNumberFormatPref(cur.numberFormat);
-      setHideFractionPref(cur.decimalPlaces === 0 ? 'true' : 'false');
-      // A currency code used as the symbol (e.g. "CHF 100") needs a space
-      const isSpaceEnabled = !cur.symbolFirst || cur.symbol === cur.code;
-      setSpaceEnabledPref(isSpaceEnabled ? 'true' : 'false');
-      setSymbolPositionPref(cur.symbolFirst ? 'before' : 'after');
+  function handleCurrencyChange(code: string) {
+    if (!code) {
+      void dispatch(saveSyncedPrefs({ prefs: { defaultCurrencyCode: '' } }));
+      return;
     }
-  };
+
+    const currency = getCurrency(code);
+    // A currency code used as the symbol (e.g. "CHF 100") needs a space.
+    const spaceEnabled = !currency.symbolFirst || currency.symbol === code;
+    void dispatch(
+      saveSyncedPrefs({
+        prefs: {
+          'flags.currency': 'true',
+          defaultCurrencyCode: code,
+          numberFormat: currency.numberFormat,
+          hideFraction: currency.decimalPlaces === 0 ? 'true' : 'false',
+          currencySpaceBetweenAmountAndSymbol: spaceEnabled ? 'true' : 'false',
+          currencySymbolPosition: currency.symbolFirst ? 'before' : 'after',
+        },
+      }),
+    );
+  }
 
   const symbolPositionOptions = useMemo(() => {
     const selectedCurrency = getCurrency(selectedCurrencyCode);
@@ -147,9 +156,11 @@ export function CurrencySettings() {
       )}
     >
       <SettingsRow
+        htmlFor="settings-defaultCurrencyCode"
         title={t('Default currency')}
         control={
           <Select
+            id="settings-defaultCurrencyCode"
             value={selectedCurrencyCode}
             onChange={handleCurrencyChange}
             options={currencyOptions}

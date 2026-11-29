@@ -23,7 +23,7 @@ export function SettingsRow({
   isNested = false,
   children,
 }: SettingsRowProps) {
-  const titleStyle = { ...styles.smallText, fontWeight: 500 };
+  const titleStyle = { ...styles.smallText, fontWeight: 600 };
 
   return (
     <View
@@ -32,7 +32,7 @@ export function SettingsRow({
         gap: spacing.md,
         padding: isNested
           ? `0 0 0 ${spacing.lg}px`
-          : `${spacing.md}px ${spacing.lg}px`,
+          : `${spacing.lg}px ${spacing.xl}px`,
       }}
     >
       <View

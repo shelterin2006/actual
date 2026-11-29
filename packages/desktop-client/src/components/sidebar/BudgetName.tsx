@@ -3,9 +3,11 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@actual-app/components/button';
+import { SvgLogo } from '@actual-app/components/icons/logo';
 import { SvgExpandArrow } from '@actual-app/components/icons/v0';
 import { InitialFocus } from '@actual-app/components/initial-focus';
 import { Input } from '@actual-app/components/input';
+import { styles } from '@actual-app/components/styles';
 import { Text } from '@actual-app/components/text';
 import { theme } from '@actual-app/components/theme';
 import { View } from '@actual-app/components/view';
@@ -29,24 +31,23 @@ export function BudgetName({ children }: BudgetNameProps) {
   return (
     <View
       style={{
-        paddingTop: 35,
-        height: 30,
+        paddingTop: hasWindowButtons ? 15 : 0,
+        minHeight: 44,
         flexDirection: 'row',
         alignItems: 'center',
-        margin: '0 8px 23px 20px',
+        flexShrink: 0,
+        gap: 9,
+        margin: '17px 12px 13px 17px',
         userSelect: 'none',
-        transition: 'padding .4s',
-        ...(hasWindowButtons
-          ? {
-              paddingTop: 20,
-              justifyContent: 'flex-start',
-            }
-          : {}),
       }}
     >
+      <SvgLogo
+        aria-hidden
+        width={26}
+        height={26}
+        style={{ color: theme.sidebarBrand, flexShrink: 0 }}
+      />
       <EditableBudgetName />
-
-      <View style={{ flex: 1, flexDirection: 'row' }} />
 
       {children}
     </View>
@@ -92,9 +93,10 @@ function EditableBudgetName() {
       <InitialFocus>
         <Input
           style={{
-            maxWidth: 'calc(100% - 23px)',
-            fontSize: 16,
-            fontWeight: 500,
+            minWidth: 0,
+            flex: 1,
+            fontSize: 14,
+            fontWeight: 650,
           }}
           defaultValue={budgetName}
           onEnter={newBudgetName => {
@@ -116,16 +118,15 @@ function EditableBudgetName() {
       variant="bare"
       style={{
         color: theme.sidebarBudgetName,
-        fontSize: 16,
-        fontWeight: 500,
-        marginLeft: -5,
-        flex: '0 auto',
+        fontSize: 14,
+        fontWeight: 650,
+        justifyContent: 'flex-start',
+        minWidth: 0,
+        flex: 1,
       }}
       onClick={handleContextMenu}
     >
-      <Text style={{ whiteSpace: 'nowrap', overflow: 'hidden' }}>
-        {budgetName || t('Unnamed')}
-      </Text>
+      <Text style={styles.ellipsisText}>{budgetName || t('Unnamed')}</Text>
       <SvgExpandArrow
         width={7}
         height={7}

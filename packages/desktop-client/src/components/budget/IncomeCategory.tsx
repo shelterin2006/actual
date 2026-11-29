@@ -2,6 +2,7 @@
 import React from 'react';
 import type { ComponentProps } from 'react';
 
+import { View } from '@actual-app/components/view';
 import type { CategoryEntity } from '@actual-app/core/types/models';
 
 import { DropHighlight, useDraggable, useDroppable } from '#components/sort';
@@ -9,12 +10,18 @@ import type { OnDragChangeCallback, OnDropCallback } from '#components/sort';
 import { Row } from '#components/table';
 import { useDragRef } from '#hooks/useDragRef';
 
+import { BudgetBoardMonth } from './BudgetBoardMonth';
+import {
+  budgetBoardCategory,
+  budgetBoardCategoryBody,
+} from './budgetCategoryBoardStyles';
 import { RenderMonths } from './RenderMonths';
 import { SidebarCategory } from './SidebarCategory';
 
 import { useBudgetComponents } from '.';
 
 type IncomeCategoryProps = {
+  isBoard?: boolean;
   cat: CategoryEntity;
   isLast?: boolean;
   editingCell: { id: CategoryEntity['id']; cell: string } | null;
@@ -29,6 +36,7 @@ type IncomeCategoryProps = {
 };
 
 export function IncomeCategory({
+  isBoard = false,
   cat,
   isLast,
   editingCell,
@@ -56,47 +64,59 @@ export function IncomeCategory({
   });
 
   const { IncomeCategoryComponent: MonthComponent } = useBudgetComponents();
+  const Months = isBoard ? BudgetBoardMonth : RenderMonths;
 
   return (
     <Row
       innerRef={dropRef}
       collapsed
       style={{
-        opacity: cat.hidden ? 0.5 : undefined,
+        opacity: !isBoard && cat.hidden ? 0.5 : undefined,
+        ...(isBoard && budgetBoardCategory),
       }}
     >
       <DropHighlight pos={dropPos} offset={{ top: 1 }} />
 
-      <SidebarCategory
-        innerRef={handleDragRef}
-        category={cat}
-        isLast={isLast}
-        editing={
-          editingCell &&
-          editingCell.cell === 'name' &&
-          editingCell.id === cat.id
+      <View
+        style={
+          isBoard ? budgetBoardCategoryBody : { flex: 1, flexDirection: 'row' }
         }
-        onEditName={onEditName}
-        onSave={onSave}
-        onDelete={onDelete}
-      />
-      <RenderMonths>
-        {({ month }) => (
-          <MonthComponent
-            month={month}
-            editing={
-              editingCell &&
-              editingCell.id === cat.id &&
-              editingCell.cell === month
-            }
-            category={cat}
-            isLast={isLast}
-            onEdit={onEditMonth}
-            onBudgetAction={onBudgetAction}
-            onShowActivity={onShowActivity}
-          />
-        )}
-      </RenderMonths>
+      >
+        <SidebarCategory
+          isBoard={isBoard}
+          innerRef={handleDragRef}
+          category={cat}
+          isLast={isLast}
+          editing={
+            editingCell &&
+            editingCell.cell === 'name' &&
+            editingCell.id === cat.id
+          }
+          onEditName={onEditName}
+          onSave={onSave}
+          onDelete={onDelete}
+        />
+        <Months
+          {...(isBoard && { categoryId: cat.id, isIncome: !!cat.is_income })}
+        >
+          {({ month }) => (
+            <MonthComponent
+              isBoard={isBoard}
+              month={month}
+              editing={
+                editingCell &&
+                editingCell.id === cat.id &&
+                editingCell.cell === month
+              }
+              category={cat}
+              isLast={isLast}
+              onEdit={onEditMonth}
+              onBudgetAction={onBudgetAction}
+              onShowActivity={onShowActivity}
+            />
+          )}
+        </Months>
+      </View>
     </Row>
   );
 }

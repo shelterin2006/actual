@@ -8,6 +8,7 @@ import {
 } from '@actual-app/components/themes';
 import sidebarRedesignLightCss from '@actual-app/components/themes/sidebar-redesign-light.css?inline';
 import type { DarkTheme, Theme } from '@actual-app/core/types/prefs';
+import type { TFunction } from 'i18next';
 
 import { useGlobalPref } from '#hooks/useGlobalPref';
 
@@ -21,20 +22,25 @@ import {
 } from './customThemes';
 
 const themes = {
-  light: { name: 'Light', colors: lightThemeCss },
-  dark: { name: 'Dark', colors: darkThemeCss },
-  midnight: { name: 'Midnight', colors: midnightThemeCss },
-  auto: { name: 'System default' },
+  light: lightThemeCss,
+  dark: darkThemeCss,
+  midnight: midnightThemeCss,
 } as const;
 
-export const themeOptions = Object.entries(themes).map(
-  ([key, { name }]) => [key, name] as [Theme, string],
-);
+export function getThemeOptions(t: TFunction): Array<[Theme, string]> {
+  return [
+    ['light', t('Light')],
+    ...getDarkThemeOptions(t),
+    ['auto', t('System default')],
+  ];
+}
 
-export const darkThemeOptions = Object.entries({
-  dark: themes.dark,
-  midnight: themes.midnight,
-}).map(([key, { name }]) => [key, name] as [DarkTheme, string]);
+export function getDarkThemeOptions(t: TFunction): Array<[DarkTheme, string]> {
+  return [
+    ['dark', t('Dark')],
+    ['midnight', t('Midnight')],
+  ];
+}
 
 export function useTheme() {
   const [theme = 'auto', setThemePref] = useGlobalPref('theme');
@@ -94,7 +100,7 @@ function useMigrateLegacyOverride() {
 function getBaseThemeColors(baseTheme: string | undefined) {
   // Theme prefs are untrusted strings; unknown values resolve to undefined.
   return baseTheme !== undefined && isBaseTheme(baseTheme)
-    ? themes[baseTheme].colors
+    ? themes[baseTheme]
     : undefined;
 }
 
@@ -120,7 +126,7 @@ export function ThemeStyle() {
   if (!themeColors) return null;
 
   const sidebarRedesignCss =
-    themeColors === themes.light.colors &&
+    themeColors === themes.light &&
     usesRedesignSidebarPalette(
       [customLightTheme?.cssContent, customCssOverride]
         .map(css => validateThemeCssSafely(css))
@@ -145,7 +151,7 @@ export function ThemeStyle() {
       parseInstalledTheme(installedCustomDarkThemeJson)?.baseTheme,
     ) ??
     getBaseThemeColors(darkThemePreference) ??
-    themes.dark.colors;
+    themes.dark;
 
   return (
     <>

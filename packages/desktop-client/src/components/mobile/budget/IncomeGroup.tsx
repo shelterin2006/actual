@@ -2,7 +2,6 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@actual-app/components/button';
-import { Card } from '@actual-app/components/card';
 import { SvgExpandArrow } from '@actual-app/components/icons/v0';
 import { SvgCheveronRight } from '@actual-app/components/icons/v1';
 import { Label } from '@actual-app/components/label';
@@ -10,8 +9,8 @@ import { styles } from '@actual-app/components/styles';
 import type { CSSProperties } from '@actual-app/components/styles';
 import { Text } from '@actual-app/components/text';
 import { theme } from '@actual-app/components/theme';
+import { spacing } from '@actual-app/components/tokens';
 import { View } from '@actual-app/components/view';
-import * as monthUtils from '@actual-app/core/shared/months';
 import type { CategoryGroupEntity } from '@actual-app/core/types/models';
 import { css } from '@emotion/css';
 import { AutoTextSize } from 'auto-text-size';
@@ -22,6 +21,7 @@ import { useFormat } from '#hooks/useFormat';
 import { useSyncedPref } from '#hooks/useSyncedPref';
 import { envelopeBudget, trackingBudget } from '#spreadsheet/bindings';
 
+import { groupPanelStyle } from './budgetStyles';
 import { getColumnWidth, ROW_HEIGHT } from './BudgetTable';
 import { IncomeCategoryList } from './IncomeCategoryList';
 
@@ -66,15 +66,14 @@ export function IncomeGroup({
   );
 
   return (
-    <View>
+    <View style={{ ...groupPanelStyle, marginTop: spacing.md }}>
       <View
         style={{
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'flex-end',
-          marginTop: 50,
-          marginBottom: 5,
-          marginRight: 15,
+          padding: `${spacing.md}px ${spacing.lg}px 0`,
+          backgroundColor: theme.budgetHeaderCurrentMonth,
         }}
       >
         {budgetType === 'tracking' && (
@@ -83,28 +82,24 @@ export function IncomeGroup({
         <Label title={t('Received')} style={{ width: columnWidth }} />
       </View>
 
-      <Card style={{ marginTop: 0 }}>
-        <IncomeGroupHeader
-          group={categoryGroup}
-          month={month}
-          onEdit={onEditCategoryGroup}
-          isCollapsed={isCollapsed}
-          onToggleCollapse={onToggleCollapse}
-        />
-        <IncomeCategoryList
-          categories={categories}
-          month={month}
-          onEditCategory={onEditCategory}
-          onBudgetAction={onBudgetAction}
-        />
-      </Card>
+      <IncomeGroupHeader
+        group={categoryGroup}
+        onEdit={onEditCategoryGroup}
+        isCollapsed={isCollapsed}
+        onToggleCollapse={onToggleCollapse}
+      />
+      <IncomeCategoryList
+        categories={categories}
+        month={month}
+        onEditCategory={onEditCategory}
+        onBudgetAction={onBudgetAction}
+      />
     </View>
   );
 }
 
 type IncomeGroupHeaderProps = {
   group: CategoryGroupEntity;
-  month: string;
   onEdit: (id: CategoryGroupEntity['id']) => void;
   isCollapsed: (id: CategoryGroupEntity['id']) => boolean;
   onToggleCollapse: (id: CategoryGroupEntity['id']) => void;
@@ -113,7 +108,6 @@ type IncomeGroupHeaderProps = {
 
 function IncomeGroupHeader({
   group,
-  month,
   onEdit,
   isCollapsed,
   onToggleCollapse,
@@ -125,17 +119,12 @@ function IncomeGroupHeader({
       onClick={() => onToggleCollapse(group.id)}
       style={{
         cursor: 'pointer',
-        height: ROW_HEIGHT,
-        borderBottomWidth: 1,
-        borderColor: theme.tableBorder,
+        minHeight: ROW_HEIGHT,
         flexDirection: 'row',
         alignItems: 'center',
-        paddingLeft: 5,
-        paddingRight: 5,
-        opacity: group.hidden ? 0.5 : undefined,
-        backgroundColor: monthUtils.isCurrentMonth(month)
-          ? theme.budgetHeaderCurrentMonth
-          : theme.budgetHeaderOtherMonth,
+        paddingInline: spacing.md,
+        opacity: group.hidden ? 0.6 : undefined,
+        backgroundColor: theme.budgetHeaderCurrentMonth,
         ...style,
       }}
     >
@@ -163,17 +152,14 @@ function IncomeGroupName({
   isCollapsed,
   onToggleCollapse,
 }: IncomeGroupNameProps) {
-  const sidebarColumnWidth = getColumnWidth({
-    isSidebar: true,
-    offset: -13.5,
-  });
+  const { t } = useTranslation();
+  const collapsed = isCollapsed(group.id);
   return (
     <View
       style={{
         flex: 1,
         flexDirection: 'row',
         justifyContent: 'flex-start',
-        width: sidebarColumnWidth,
       }}
     >
       <Button
@@ -186,6 +172,12 @@ function IncomeGroupName({
           },
           marginLeft: -5,
         })}
+        aria-expanded={!collapsed}
+        aria-label={
+          collapsed
+            ? t('Expand {{groupName}}', { groupName: group.name })
+            : t('Collapse {{groupName}}', { groupName: group.name })
+        }
         onPress={() => onToggleCollapse(group.id)}
       >
         <SvgExpandArrow
@@ -194,14 +186,18 @@ function IncomeGroupName({
           style={{
             flexShrink: 0,
             transition: 'transform .1s',
-            transform: isCollapsed(group.id) ? 'rotate(-90deg)' : '',
+            transform: collapsed ? 'rotate(-90deg)' : undefined,
           }}
         />
       </Button>
       <Button
         variant="bare"
+        size="extra-large"
         style={{
-          maxWidth: sidebarColumnWidth,
+          flex: 1,
+          minWidth: 0,
+          paddingInline: spacing.xs,
+          justifyContent: 'flex-start',
         }}
         onPress={() => onEdit(group.id)}
       >
@@ -215,9 +211,9 @@ function IncomeGroupName({
           <Text
             style={{
               ...styles.lineClamp(2),
-              width: sidebarColumnWidth,
-              textAlign: 'left',
-              ...styles.smallText,
+              textAlign: 'start',
+              fontSize: 15,
+              fontWeight: 650,
             }}
             data-testid="category-group-name"
           >

@@ -29,7 +29,7 @@ describe('theme variable reference', () => {
     const reference = buildThemeReference();
 
     expect(followsCell(reference, 'tableTextLight')).toBe(
-      '`--color-tableText` in Dark and Midnight',
+      '`--color-textSecondary` in Light, `--color-tableText` in Dark and Midnight',
     );
     expect(followsCell(reference, 'buttonBareDisabledText')).toBe(
       '`--color-pageTextSubdued` in Light',

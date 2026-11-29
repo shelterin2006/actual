@@ -14,7 +14,7 @@ import { Popover } from '@actual-app/components/popover';
 import { Tooltip } from '@actual-app/components/tooltip';
 import type { Theme } from '@actual-app/core/types/prefs';
 
-import { themeOptions, useTheme } from '#style';
+import { getThemeOptions, useTheme } from '#style';
 
 type ThemeSelectorProps = {
   style?: CSSProperties;
@@ -74,7 +74,7 @@ export function ThemeSelector({ style }: ThemeSelectorProps) {
       >
         <Menu
           onMenuSelect={onMenuSelect}
-          items={themeOptions.map(([name, text]) => ({ name, text }))}
+          items={getThemeOptions(t).map(([name, text]) => ({ name, text }))}
         />
       </Popover>
     </>

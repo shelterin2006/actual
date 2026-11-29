@@ -13,8 +13,8 @@ import { css } from '@emotion/css';
 
 import { useGlobalPref } from '#hooks/useGlobalPref';
 import {
-  darkThemeOptions,
-  themeOptions,
+  getDarkThemeOptions,
+  getThemeOptions,
   usePreferredDarkTheme,
   useTheme,
 } from '#style';
@@ -62,7 +62,7 @@ export function ThemeSettings() {
 
   const buildOptions = useCallback(() => {
     const options: Array<readonly [string, string] | typeof Menu.line> = [
-      ...themeOptions,
+      ...getThemeOptions(t),
     ];
 
     if (theme !== 'auto' && installedCustomLightTheme) {
@@ -94,7 +94,7 @@ export function ThemeSettings() {
 
   const buildDarkOptions = useCallback(() => {
     const options: Array<readonly [string, string] | typeof Menu.line> = [
-      ...darkThemeOptions,
+      ...getDarkThemeOptions(t),
     ];
     if (installedCustomDarkTheme) {
       options.push([

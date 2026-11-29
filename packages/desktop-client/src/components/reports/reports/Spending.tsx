@@ -29,6 +29,7 @@ import { FilterButton } from '#components/filters/FiltersMenu';
 import { MobileBackButton } from '#components/mobile/MobileBackButton';
 import { MobilePageHeader, Page, PageHeader } from '#components/Page';
 import { PrivacyFilter } from '#components/PrivacyFilter';
+import { reportPanelStyle } from '#components/reports/constants';
 import { SpendingGraph } from '#components/reports/graphs/SpendingGraph';
 import { LegendItem } from '#components/reports/LegendItem';
 import { LoadingIndicator } from '#components/reports/LoadingIndicator';
@@ -502,7 +503,7 @@ function SpendingInternal({ widget }: SpendingInternalProps) {
         >
           <View
             style={{
-              backgroundColor: theme.tableBackground,
+              ...reportPanelStyle,
               padding: 20,
               paddingTop: 0,
               flex: '1 0 auto',

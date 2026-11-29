@@ -10,6 +10,7 @@ import { theme } from './theme';
 import {
   componentSizeControl,
   componentSizeText,
+  radius,
   sizeResponsiveStyles,
 } from './tokens';
 import type { ComponentSize } from './tokens';
@@ -222,16 +223,25 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           margin: 0,
           overflow: 'hidden',
           display: 'flex',
-          borderRadius: 4,
+          borderRadius: radius.control,
           backgroundColor: backgroundColor[variantWithDisabled],
           border: _getBorder(variant, variantWithDisabled),
           color: textColor[variantWithDisabled],
           transition: 'box-shadow .25s',
           WebkitAppRegion: 'no-drag',
           ...styles.smallText,
+          fontWeight: variant === 'primary' ? 600 : 500,
           ...sizeOverrides,
           '&[data-hovered]': _getHoveredStyles(variant),
           '&[data-pressed]': _getActiveStyles(variant, bounce),
+          '&[data-focus-visible]': {
+            outline: `2px solid ${theme.accentBorder}`,
+            outlineOffset: 1,
+          },
+          '@media (prefers-reduced-motion: reduce)': {
+            transition: 'none',
+            '&[data-pressed]': { transform: 'none' },
+          },
         }),
       [bounce, variant, variantWithDisabled, sizeOverrides],
     );

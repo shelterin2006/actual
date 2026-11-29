@@ -4,11 +4,10 @@ import { createPortal } from 'react-dom';
 
 import { useResponsive } from '@actual-app/components/hooks/useResponsive';
 import { styles } from '@actual-app/components/styles';
-import { Text } from '@actual-app/components/text';
 import { theme } from '@actual-app/components/theme';
 import { View } from '@actual-app/components/view';
 
-const HEADER_HEIGHT = 50;
+const HEADER_HEIGHT = 56;
 
 type PageHeaderProps = {
   title: ReactNode;
@@ -16,8 +15,10 @@ type PageHeaderProps = {
 };
 
 export const pageTitleStyle = {
-  fontSize: 25,
-  fontWeight: 500,
+  fontSize: 'clamp(25px, 2.5vw, 34px)',
+  fontWeight: 650,
+  letterSpacing: '-0.035em',
+  lineHeight: 1.15,
 } satisfies CSSProperties;
 
 export function PageHeader({ title, style }: PageHeaderProps) {
@@ -27,7 +28,7 @@ export function PageHeader({ title, style }: PageHeaderProps) {
         flexDirection: 'row',
         justifyContent: 'flex-start',
         alignItems: 'center',
-        marginLeft: 20,
+        marginInline: 20,
         ...style,
       }}
     >
@@ -37,7 +38,13 @@ export function PageHeader({ title, style }: PageHeaderProps) {
           ...pageTitleStyle,
         }}
       >
-        {typeof title === 'string' ? <Text>{title}</Text> : title}
+        {typeof title === 'string' ? (
+          <h1 style={{ margin: 0, font: 'inherit', letterSpacing: 'inherit' }}>
+            {title}
+          </h1>
+        ) : (
+          title
+        )}
       </View>
     </View>
   );
@@ -67,6 +74,7 @@ export function MobilePageHeader({
         height: `calc(${HEADER_HEIGHT}px + env(safe-area-inset-top))`,
         paddingTop: 'env(safe-area-inset-top)',
         backgroundColor: theme.mobileHeaderBackground,
+        borderBottom: `1px solid ${theme.tableBorder}`,
         '& *': {
           color: theme.mobileHeaderText,
         },
@@ -94,7 +102,7 @@ export function MobilePageHeader({
           flexDirection: 'row',
           flexBasis: '50%',
           fontSize: 17,
-          fontWeight: 500,
+          fontWeight: 650,
           overflowY: 'auto',
           display: 'flex',
           margin: 0,

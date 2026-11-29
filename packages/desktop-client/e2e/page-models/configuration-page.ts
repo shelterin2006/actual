@@ -10,7 +10,7 @@ export class ConfigurationPage {
   constructor(page: Page) {
     this.page = page;
 
-    this.heading = page.getByRole('heading');
+    this.heading = page.getByRole('heading', { level: 1 });
   }
 
   async createTestFile() {

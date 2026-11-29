@@ -5,13 +5,7 @@ import { composite, contrastRatio, resolveToken } from './resolve';
 import { themeNames } from './types';
 import type { ThemeName, TokenDefinition } from './types';
 
-const knownFailures = new Set<string>([
-  'light: pageTextSubdued on pageBackground',
-  'light: pageTextSubdued on tableBackground',
-  'light: formInputTextPlaceholder on formInputBackground',
-  'dark: tableTextInactive on tableRowBackgroundHover',
-  'midnight: tableTextInactive on tableRowBackgroundHover',
-]);
+const knownFailures = new Set<string>();
 
 function describePair(theme: ThemeName, text: string, background: string) {
   return `${theme}: ${text} on ${background}`;

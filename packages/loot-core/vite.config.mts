@@ -54,7 +54,12 @@ function sqliteWasmAssets(): Plugin {
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
   const isDev = mode === 'development';
-  const outDir = path.resolve(__dirname, 'lib-dist/browser');
+  // Both builds empty their output directory. Keep the watched worker
+  // available while a production build is running in the same checkout.
+  const outDir = path.resolve(
+    __dirname,
+    isDev ? 'lib-dist/browser-dev' : 'lib-dist/browser',
+  );
 
   return {
     mode,
